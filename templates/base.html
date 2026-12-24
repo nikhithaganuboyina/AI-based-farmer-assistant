@@ -5,6 +5,7 @@
     <title>{{ title if title else "Smart Farmer Assistant" }}</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/seasonal-bg.css') }}?v=2">
     <script type="text/javascript">
 function googleTranslateElementInit() {
   new google.translate.TranslateElement({
@@ -39,5 +40,6 @@ function googleTranslateElementInit() {
 </div>
     {% block content %}{% endblock %}
 
+    <script src="{{ url_for('static', filename='js/seasonal-bg.js') }}?v=2" defer></script>
 </body>
 </html>

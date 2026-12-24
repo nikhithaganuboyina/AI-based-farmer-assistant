@@ -246,6 +246,8 @@ div.innerHTML=`
 
 weatherContainer.prepend(div);
 
+window.dispatchEvent(new CustomEvent("sfa:weather-update", { detail: data }));
+
 }
 
 function fetchWeatherNews(){

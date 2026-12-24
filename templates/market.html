@@ -5,6 +5,7 @@
 <title>{{ text.market }}</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/seasonal-bg.css') }}?v=2">
 
 <style>
 
@@ -264,5 +265,6 @@ async function searchPlaceMarkets(){
 
 </script>
 
+<script src="{{ url_for('static', filename='js/seasonal-bg.js') }}?v=2" defer></script>
 </body>
 </html>

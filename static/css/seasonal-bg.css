@@ -1,0 +1,535 @@
+/* =========================================================
+   SMART FARMING ASSISTANT — SEASONAL ANIMATED BACKGROUNDS
+   Vivid, realistic atmospheric layers + smooth cross-fades.
+   Strictly behind all page content (pointer-events: none; z-index: 1).
+   ========================================================= */
+
+/* ---------- 1. Root Container (always non-blocking) ---------- */
+#season-fx-root {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    will-change: opacity;
+}
+
+#season-fx-root.sfa-active {
+    opacity: 1;
+}
+
+#season-fx-root *,
+#season-fx-root *::before,
+#season-fx-root *::after {
+    pointer-events: none !important;
+}
+
+/* ---------- 2. Particle Canvas ---------- */
+#season-fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 4;
+}
+
+/* ---------- 3. Keep All Existing Content Strictly Above Effects ---------- */
+.welcome-box,
+.login-box,
+.register-box,
+.dashboard-box,
+.market-box,
+.ai-container,
+.overlay > .header,
+.overlay > .dashboard,
+.overlay > .container,
+.page-bg > .dashboard-box,
+.login-bg > .login-box,
+.register-bg > .register-box,
+.ai-overlay > .ai-container,
+body > header,
+body > .container,
+.global-translator {
+    position: relative;
+    z-index: 10;
+}
+
+/* Keep Google Translate dropdown at very top */
+#google_translate_element {
+    position: relative;
+    z-index: 9999;
+}
+
+/* ---------- 4. Smooth Cross-fading Atmosphere Layers ---------- */
+.sfa-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1s ease;
+    will-change: opacity;
+}
+
+/* ----- RAINY ATMOSPHERE (cool blue-grey + storm clouds + lightning) ----- */
+.sfa-layer-rainy {
+    z-index: 1;
+    background:
+        radial-gradient(ellipse 130% 60% at 50% -10%, rgba(120, 158, 196, 0.48), transparent 68%),
+        linear-gradient(180deg,
+            rgba(22, 42, 68, 0.68) 0%,
+            rgba(38, 64, 92, 0.50) 48%,
+            rgba(18, 32, 52, 0.72) 100%);
+}
+
+#season-fx-root[data-season="rainy"] .sfa-layer-rainy {
+    opacity: 1;
+}
+
+.sfa-cloud-bank {
+    position: absolute;
+    top: -14%;
+    left: -25%;
+    width: 150%;
+    height: 50%;
+    opacity: 0.72;
+    background-repeat: no-repeat;
+    will-change: transform;
+}
+
+.sfa-cloud-bank-a {
+    background:
+        radial-gradient(ellipse 26% 62% at 18% 40%, rgba(88, 114, 142, 0.82), transparent 72%),
+        radial-gradient(ellipse 30% 72% at 48% 30%, rgba(62, 86, 112, 0.86), transparent 72%),
+        radial-gradient(ellipse 28% 62% at 78% 42%, rgba(92, 118, 148, 0.78), transparent 72%);
+    filter: blur(18px);
+    animation: sfa-cloud-drift 38s linear infinite alternate;
+}
+
+.sfa-cloud-bank-b {
+    top: -8%;
+    height: 44%;
+    opacity: 0.55;
+    background:
+        radial-gradient(ellipse 26% 58% at 28% 46%, rgba(140, 168, 196, 0.68), transparent 68%),
+        radial-gradient(ellipse 32% 66% at 62% 36%, rgba(108, 136, 166, 0.72), transparent 70%),
+        radial-gradient(ellipse 24% 56% at 88% 48%, rgba(132, 158, 186, 0.62), transparent 68%);
+    filter: blur(22px);
+    animation: sfa-cloud-drift-reverse 52s linear infinite alternate;
+}
+
+.sfa-lightning-flash {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    opacity: 0;
+    background: radial-gradient(ellipse 95% 65% at 55% 8%,
+        rgba(235, 245, 255, 0.92),
+        rgba(178, 214, 255, 0.48) 50%,
+        rgba(120, 168, 224, 0.14) 100%);
+    mix-blend-mode: screen;
+    transition: opacity 0.08s ease-out;
+}
+
+.sfa-lightning-flash.sfa-flash-on {
+    opacity: 0.85;
+}
+
+.sfa-lightning-flash.sfa-flash-soft {
+    opacity: 0.44;
+}
+
+@keyframes sfa-cloud-drift {
+    0%   { transform: translate3d(-5%, 0, 0); }
+    100% { transform: translate3d(6%, 0, 0); }
+}
+
+@keyframes sfa-cloud-drift-reverse {
+    0%   { transform: translate3d(5%, 0, 0); }
+    100% { transform: translate3d(-6%, 0, 0); }
+}
+
+/* ----- WINTER ATMOSPHERE (cool white & icy light-blue snowy mood) ----- */
+.sfa-layer-winter {
+    z-index: 1;
+    background:
+        radial-gradient(ellipse 110% 55% at 50% -5%, rgba(235, 246, 255, 0.52), transparent 68%),
+        radial-gradient(ellipse 120% 48% at 50% 104%, rgba(224, 242, 255, 0.52), transparent 68%),
+        linear-gradient(180deg,
+            rgba(128, 178, 224, 0.44) 0%,
+            rgba(182, 218, 246, 0.30) 52%,
+            rgba(220, 238, 252, 0.48) 100%);
+}
+
+#season-fx-root[data-season="winter"] .sfa-layer-winter {
+    opacity: 1;
+}
+
+.sfa-winter-mist {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: 0;
+    height: 32%;
+    background: linear-gradient(180deg,
+        transparent 0%,
+        rgba(232, 245, 255, 0.34) 60%,
+        rgba(248, 252, 255, 0.52) 100%);
+    filter: blur(8px);
+    animation: sfa-mist-sway 14s ease-in-out infinite alternate;
+}
+
+@keyframes sfa-mist-sway {
+    0%   { transform: translate3d(-2%, 0, 0); opacity: 0.78; }
+    100% { transform: translate3d(2%, -3%, 0); opacity: 1; }
+}
+
+/* ----- SUMMER / SUNNY ATMOSPHERE (warm golden/orange glow, corner sun rays, mild heat shimmer) ----- */
+.sfa-layer-summer {
+    z-index: 1;
+    background:
+        radial-gradient(circle at 8% 6%, rgba(255, 236, 160, 0.56) 0%, rgba(255, 190, 68, 0.34) 26%, transparent 58%),
+        radial-gradient(circle at 96% 4%, rgba(255, 214, 118, 0.32) 0%, transparent 45%),
+        linear-gradient(180deg,
+            rgba(255, 196, 82, 0.34) 0%,
+            rgba(255, 150, 42, 0.22) 52%,
+            rgba(238, 126, 36, 0.26) 100%);
+}
+
+#season-fx-root[data-season="summer"] .sfa-layer-summer {
+    opacity: 1;
+}
+
+.sfa-sun-orb {
+    position: absolute;
+    top: -105px;
+    left: -105px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+        rgba(255, 250, 218, 0.94) 0%,
+        rgba(255, 218, 108, 0.68) 30%,
+        rgba(255, 174, 52, 0.28) 60%,
+        transparent 76%);
+    filter: blur(5px);
+    animation: sfa-sun-pulse 7.5s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+.sfa-sun-rays {
+    position: absolute;
+    top: -130px;
+    left: -130px;
+    width: 95vmax;
+    height: 95vmax;
+    transform-origin: 130px 130px;
+    background: repeating-conic-gradient(
+        from 112deg at 130px 130px,
+        rgba(255, 234, 152, 0.28) 0deg 6deg,
+        transparent 6deg 16deg,
+        rgba(255, 200, 92, 0.16) 16deg 22deg,
+        transparent 22deg 34deg
+    );
+    mask-image: radial-gradient(circle at 130px 130px, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.52) 42%, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle at 130px 130px, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.52) 42%, transparent 78%);
+    animation: sfa-rays-sway 16s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+.sfa-sun-rays-corner {
+    position: absolute;
+    top: -120px;
+    right: -120px;
+    width: 72vmax;
+    height: 72vmax;
+    transform-origin: calc(100% - 120px) 120px;
+    background: repeating-conic-gradient(
+        from 198deg at calc(100% - 120px) 120px,
+        rgba(255, 224, 134, 0.20) 0deg 7deg,
+        transparent 7deg 20deg
+    );
+    mask-image: radial-gradient(circle at calc(100% - 120px) 120px, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.34) 42%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle at calc(100% - 120px) 120px, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.34) 42%, transparent 72%);
+    animation: sfa-rays-corner-sway 20s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+/* Mild heat-wave shimmer near lower/middle horizon */
+.sfa-heat-shimmer {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -6%;
+    height: 46%;
+    opacity: 0.48;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(255, 226, 152, 0.16) 8%,
+            transparent 16%,
+            rgba(255, 192, 92, 0.12) 24%,
+            transparent 32%
+        ),
+        linear-gradient(0deg,
+            rgba(255, 174, 68, 0.28) 0%,
+            rgba(255, 212, 128, 0.12) 50%,
+            transparent 100%);
+    filter: blur(12px);
+    animation: sfa-heat-wave 6.5s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+@keyframes sfa-sun-pulse {
+    0%   { transform: scale(0.95); opacity: 0.86; }
+    100% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes sfa-rays-sway {
+    0%   { transform: rotate(-4deg) scale(1); opacity: 0.82; }
+    100% { transform: rotate(7deg) scale(1.05); opacity: 1; }
+}
+
+@keyframes sfa-rays-corner-sway {
+    0%   { transform: rotate(5deg); opacity: 0.60; }
+    100% { transform: rotate(-6deg); opacity: 0.92; }
+}
+
+@keyframes sfa-heat-wave {
+    0%   { transform: translate3d(-2.5%, 0, 0) scaleY(0.95); opacity: 0.34; }
+    50%  { transform: translate3d(1.8%, -3%, 0) scaleY(1.06); opacity: 0.54; }
+    100% { transform: translate3d(3.2%, -1%, 0) scaleY(0.98); opacity: 0.36; }
+}
+
+/* ----- AUTUMN ATMOSPHERE (warm amber, burnt orange, crimson-brown gradient) ----- */
+.sfa-layer-autumn {
+    z-index: 1;
+    background:
+        radial-gradient(ellipse 95% 55% at 82% 0%, rgba(242, 148, 56, 0.40), transparent 64%),
+        radial-gradient(ellipse 105% 50% at 15% 100%, rgba(168, 66, 24, 0.42), transparent 66%),
+        linear-gradient(180deg,
+            rgba(204, 102, 34, 0.36) 0%,
+            rgba(162, 68, 24, 0.28) 50%,
+            rgba(98, 36, 16, 0.46) 100%);
+}
+
+#season-fx-root[data-season="autumn"] .sfa-layer-autumn {
+    opacity: 1;
+}
+
+/* ----- SPRING ATMOSPHERE (fresh green, blush pink, airy pastel) ----- */
+.sfa-layer-spring {
+    z-index: 1;
+    background:
+        radial-gradient(ellipse 90% 58% at 14% 8%, rgba(255, 194, 218, 0.42), transparent 62%),
+        radial-gradient(ellipse 92% 54% at 88% 10%, rgba(166, 240, 192, 0.42), transparent 60%),
+        radial-gradient(ellipse 115% 48% at 50% 100%, rgba(132, 224, 166, 0.36), transparent 66%),
+        linear-gradient(180deg,
+            rgba(240, 250, 242, 0.24) 0%,
+            rgba(255, 208, 226, 0.26) 52%,
+            rgba(148, 226, 176, 0.30) 100%);
+}
+
+#season-fx-root[data-season="spring"] .sfa-layer-spring {
+    opacity: 1;
+}
+
+/* ---------- 5. Sleek One-Click Floating Season Control Dock ---------- */
+#sfa-season-control {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 9998;
+    font-family: 'Segoe UI', 'Poppins', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: rgba(16, 24, 20, 0.80);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+#sfa-season-control::-webkit-scrollbar {
+    display: none;
+}
+
+#sfa-season-control .sfa-dock-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: auto;
+    margin: 0;
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(242, 246, 244, 0.88);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+#sfa-season-control .sfa-dock-btn:hover {
+    background: rgba(255, 255, 255, 0.13);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+#sfa-season-control .sfa-dock-btn.sfa-selected {
+    background: linear-gradient(135deg, rgba(46, 204, 113, 0.42), rgba(39, 174, 96, 0.36));
+    border-color: rgba(46, 204, 113, 0.85);
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(46, 204, 113, 0.25);
+}
+
+#sfa-season-control .sfa-dock-btn:focus-visible,
+#sfa-season-control .sfa-audio-btn:focus-visible {
+    outline: 2px solid #2ecc71;
+    outline-offset: 2px;
+}
+
+#sfa-season-control .sfa-dock-divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.20);
+    margin: 0 2px;
+    flex-shrink: 0;
+}
+
+#sfa-season-control .sfa-audio-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: auto;
+    margin: 0;
+    padding: 7px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #f4f7f5;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+#sfa-season-control .sfa-audio-btn[hidden] {
+    display: none !important;
+}
+
+#sfa-season-control .sfa-audio-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    transform: translateY(-1px);
+}
+
+#sfa-season-control .sfa-audio-btn.sfa-sound-on {
+    background: rgba(46, 204, 113, 0.34);
+    border-color: rgba(46, 204, 113, 0.85);
+}
+
+#sfa-season-status {
+    position: fixed;
+    left: 50%;
+    bottom: 62px;
+    transform: translateX(-50%);
+    z-index: 9997;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(16, 24, 20, 0.70);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: rgba(235, 245, 239, 0.86);
+    font-family: 'Segoe UI', 'Poppins', sans-serif;
+    font-size: 11px;
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+#sfa-season-status.sfa-show {
+    opacity: 1;
+}
+
+/* ---------- 6. Responsive Adjustments ---------- */
+@media (max-width: 768px) {
+    #sfa-season-control {
+        bottom: 10px;
+        padding: 5px 6px;
+        gap: 3px;
+    }
+
+    #sfa-season-control .sfa-dock-btn {
+        padding: 6px 9px;
+        font-size: 11.5px;
+    }
+
+    #sfa-season-control .sfa-btn-label {
+        display: none;
+    }
+
+    #sfa-season-control .sfa-dock-btn.sfa-selected .sfa-btn-label {
+        display: inline;
+    }
+
+    .sfa-sun-orb {
+        width: 220px;
+        height: 220px;
+        top: -70px;
+        left: -70px;
+    }
+
+    .sfa-sun-rays {
+        transform-origin: 70px 70px;
+        top: -70px;
+        left: -70px;
+    }
+
+    .sfa-sun-rays-corner {
+        transform-origin: calc(100% - 70px) 70px;
+        top: -70px;
+        right: -70px;
+    }
+}
+
+/* ---------- 7. Accessibility: Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    #season-fx-root,
+    .sfa-layer {
+        transition: opacity 0.2s ease !important;
+    }
+
+    .sfa-cloud-bank,
+    .sfa-winter-mist,
+    .sfa-sun-orb,
+    .sfa-sun-rays,
+    .sfa-sun-rays-corner,
+    .sfa-heat-shimmer {
+        animation: none !important;
+    }
+
+    .sfa-lightning-flash {
+        display: none !important;
+    }
+}
