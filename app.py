@@ -11,8 +11,8 @@ import math
 from werkzeug.utils import secure_filename  
 import uuid
 from datetime import timedelta
-from predict_disease import predict_disease
-from utils.disease_solutions import get_disease_solution
+from predict_disease import predict_disease, predict_disease_detailed, format_pv_label
+from utils.disease_solutions import get_disease_solution, get_disease_details
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from deep_translator import GoogleTranslator
@@ -902,61 +902,90 @@ def disease():
             selected_crop = request.form.get("crop", session.get("selected_crop", "all")).strip()
             session["selected_crop"] = selected_crop
 
-            disease_name, confidence, raw_alternates = predict_disease(
-                img_path, selected_crop=selected_crop, return_alternates=True
-            )
+            result = predict_disease_detailed(img_path, selected_crop=selected_crop)
+            status = result.get("status", "error")
+            confidence = float(result.get("confidence", 0.0) or 0.0)
+            crop_confidence = float(result.get("crop_confidence", 0.0) or 0.0)
+            detected_crop = result.get("crop")
+            inference_ms = result.get("inference_ms", 0.0)
+            raw_alternates = result.get("alternates", [])
 
-            # Evaluate prediction outcome
+            def _tr(val):
+                if not val or lang == "en":
+                    return val
+                try:
+                    return translate_text(val, lang)
+                except Exception:
+                    return val
+
+            # Default structured fields
             alternates_display = []
-            if "Not_A_Leaf" in disease_name:
-                raw_reason = disease_name.split("Not_A_Leaf:")[1].strip() if "Not_A_Leaf:" in disease_name else "Non-leaf object detected."
-                disease_display = f"❌ Blocked: {translate_text(raw_reason, lang)}"
-                solution_display = translate_text("Please upload a clear, well-focused close-up photo of an actual crop leaf in good lighting.", lang)
+            crop_display = _tr(detected_crop) if detected_crop else None
+            disease_only_display = None
+            health_status = result.get("health_status")
+            health_status_display = _tr(health_status) if health_status else None
+            symptoms_display = None
+            causes_display = None
+            solution_display = None
+            detected_crop_value = detected_crop if detected_crop else None
+
+            if status == "not_a_leaf":
+                disease_display = f"❌ Blocked: {_tr(result.get('message', 'Non-leaf object detected.'))}"
+                solution_display = _tr("Please upload a clear, well-focused close-up photo of an actual crop leaf in good lighting.")
                 confidence = 0.0
-            elif confidence < 35.0:
-                disease_display = translate_text("⚠️ Unrecognized or Low-Confidence Leaf Image", lang)
-                solution_display = translate_text("The plant condition could not be identified with sufficient certainty. Please take a clearer photo showing the leaf and any symptoms.", lang)
-            elif confidence < 50.0 and selected_crop.lower() in ["all", "auto"]:
-                disease_display = translate_text("⚠️ Low-Confidence Cross-Crop Detection", lang)
-                solution_display = translate_text("Multiple plant species share similar leaf shapes. To get 100% targeted accuracy, please select your specific crop from the dropdown above.", lang)
+            elif status in ("blurry", "invalid_quality"):
+                disease_display = f"⚠️ {_tr('Image Quality Issue')}"
+                solution_display = _tr(result.get("message", "Please upload a clearer, sharper photo of the leaf."))
+                confidence = 0.0
+            elif status == "crop_mismatch":
+                disease_display = f"⚠️ {_tr('Crop Mismatch Detected!')}"
+                solution_display = _tr(result.get("message", "The uploaded image does not match the selected crop."))
+            elif status == "unsupported_crop":
+                disease_display = f"⚠️ {_tr('Unsupported Crop')}"
+                solution_display = _tr(result.get("message", "This crop is not yet supported."))
+                confidence = 0.0
+            elif status == "low_confidence":
+                disease_display = f"⚠️ {_tr('Low-Confidence Prediction — Result Not Forced')}"
+                solution_display = _tr(result.get("message", "The plant condition could not be identified reliably. Please upload a clearer photo."))
+            elif status == "error":
+                return render_template("disease.html", error=_tr(result.get("message", "Error processing image.")))
             else:
-                raw_disease = disease_name
-                if "___" in disease_name:
-                    parts = disease_name.split("___")
-                    crop_str = parts[0].replace("_", " ").strip()
-                    cond_str = parts[1].replace("_", " ").strip()
-                    disease_display = f"{crop_str} — {cond_str}"
+                raw_disease = result.get("raw_label", "")
+                crop_en, cond_en = format_pv_label(raw_disease)
+                crop_display = _tr(crop_en)
+                disease_only_display = _tr(cond_en)
+                disease_display = f"{crop_display} — {disease_only_display}"
+
+                details = get_disease_details(raw_disease, lang)
+                health_status = details["health_status"]
+                health_status_display = _tr(health_status)
+                symptoms_display = details["symptoms"]
+                causes_display = details["causes"]
+                solution_display = details["treatment"]
+
+            # Format alternates (for ok / crop_mismatch / low_confidence)
+            for alt_name, alt_p in raw_alternates:
+                if "___" in alt_name:
+                    acrop, acond = format_pv_label(alt_name)
+                    alt_title = f"{_tr(acrop)} — {_tr(acond)}"
                 else:
-                    disease_display = disease_name.replace("_", " ")
-
-                if lang != "en":
-                    try:
-                        disease_display = translate_text(disease_display, lang)
-                    except Exception:
-                        pass
-
-                solution_display = get_disease_solution(raw_disease, lang)
-
-                # Format alternates
-                for alt_name, alt_p in raw_alternates:
-                    if "___" in alt_name:
-                        aparts = alt_name.split("___")
-                        acrop = aparts[0].replace("_", " ").strip()
-                        acond = aparts[1].replace("_", " ").strip()
-                        alt_title = f"{acrop} — {acond}"
-                    else:
-                        alt_title = alt_name.replace("_", " ")
-                    if lang != "en":
-                        try:
-                            alt_title = translate_text(alt_title, lang)
-                        except Exception:
-                            pass
-                    alternates_display.append({"name": alt_title, "confidence": alt_p, "raw": alt_name})
+                    alt_title = _tr(alt_name.replace("_", " "))
+                alternates_display.append({"name": alt_title, "confidence": alt_p, "raw": alt_name})
 
             return render_template("disease.html",
+                                   status=status,
                                    disease=disease_display,
+                                   crop_name=crop_display,
+                                   detected_crop_value=detected_crop_value,
+                                   disease_only=disease_only_display,
+                                   health_status=health_status,
+                                   health_status_display=health_status_display,
                                    confidence=confidence,
+                                   crop_confidence=crop_confidence,
+                                   symptoms=symptoms_display,
+                                   causes=causes_display,
                                    solution=solution_display,
+                                   inference_ms=inference_ms,
                                    image=f"uploads/{filename}",
                                    selected_crop=selected_crop,
                                    alternates=alternates_display)
