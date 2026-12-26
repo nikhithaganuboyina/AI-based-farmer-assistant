@@ -2,112 +2,319 @@
 
 {% block content %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>{{ text.prices }}</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
 
 <style>
-* { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
-body { min-height:100vh; background:#f5f5f5; color:#fff; }
-.page-bg { min-height:100vh; background:#a6a3a3 url('{{ url_for("static", filename="images/prices.png") }}') no-repeat center/cover; background-size:cover; padding:40px; }
-.dashboard-box { max-width:1100px; margin:auto; background:rgba(34,34,34,0.92); border-radius:20px; padding:30px; box-shadow:0 8px 30px rgba(0,0,0,0.5); }
-.header { text-align:center; margin-bottom:25px; }
-.header h2 { font-size:32px; color:#2ecc71; }
-.filters { display:flex; gap:15px; margin-bottom: 25px; justify-content: center; flex-wrap: wrap; }
-.filters select { padding:10px 15px; border-radius:10px; border:none; outline:none; font-size:14px; min-width: 220px; }
-.loc-btn { padding:10px 25px; border:none; border-radius:10px; background:#2ecc71; color:white; font-size:15px; cursor:pointer; transition:0.3s; font-weight:600; }
-.loc-btn:hover { background:#27ae60; }
-.price-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: rgba(0,0,0,0.45); border-radius: 10px; overflow: hidden; }
-.price-table th, .price-table td { padding: 14px 18px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); font-size:14px; }
-.price-table th { background: #2ecc71; color: #fff; font-weight:600; }
-.price-table tr:hover td { background: rgba(255,255,255,0.05); }
-.price-table tr:last-child td { border-bottom: none; }
-#loadingMsg { text-align: center; margin-top: 20px; font-size:16px; color: #f1c40f; }
+body {
+    min-height: 100vh;
+    background: #1c2420 url('{{ url_for("static", filename="images/prices.png") }}') no-repeat center/cover;
+    background-attachment: fixed;
+    color: #fff;
+    font-family: 'Poppins', 'Segoe UI', sans-serif;
+}
+
+.page-bg {
+    min-height: 100vh;
+    padding: 28px 16px 88px;
+}
+
+.dashboard-box {
+    max-width: 1140px;
+    margin: auto;
+    background: rgba(18, 28, 24, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.header h2 {
+    font-size: 1.95rem;
+    color: #2ecc71;
+    margin: 0;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.filters select {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    font-size: 0.9rem;
+    min-width: 200px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #111;
+}
+
+.loc-btn {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: white;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.loc-btn:hover {
+    filter: brightness(1.06);
+}
+
+.toolbar {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 14px 0;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.34);
+}
+
+.toolbar input {
+    width: auto !important;
+    min-width: 210px;
+    margin: 0 !important;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.94);
+    color: #111;
+    font-size: 0.85rem;
+}
+
+.toolbar-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.unit-btn {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.unit-btn.active {
+    background: rgba(46, 204, 113, 0.32);
+    border-color: #2ecc71;
+    color: #c8ffd0;
+}
+
+.summary-cards {
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 14px 0 18px;
+}
+
+.sum-card {
+    background: rgba(0, 0, 0, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 12px 16px;
+    text-align: center;
+}
+
+.sum-card small {
+    color: rgba(220, 238, 224, 0.78);
+    font-size: 0.78rem;
+    display: block;
+}
+
+.sum-card strong {
+    font-size: 1.25rem;
+    color: #2ecc71;
+}
+
+.chart-wrap {
+    display: none;
+    background: rgba(0, 0, 0, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 18px;
+    max-height: 310px;
+}
+
+.price-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    background: rgba(0, 0, 0, 0.42);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.price-table th, .price-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    font-size: 0.88rem;
+}
+
+.price-table th {
+    background: rgba(46, 204, 113, 0.88);
+    color: #092014;
+    font-weight: 700;
+}
+
+.price-table tr:hover td {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.best-mandi-row td {
+    background: rgba(46, 204, 113, 0.12);
+}
+
+#loadingMsg {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 0.96rem;
+    color: #f1c40f;
+}
 </style>
-</head>
-<body>
 
 <div class="page-bg">
 <div class="dashboard-box">
 
-<div class="header">
-<h2>📊 {{ text.prices }}</h2>
-<p style="opacity:0.8; margin-top:8px;">{{ text.prices_desc }}</p>
+    <div class="header">
+        <h2>📊 {{ text.prices }}</h2>
+        <p style="opacity:0.85; margin-top:6px;">{{ text.prices_desc }}</p>
 
-<!-- Live API Status Badge & Config -->
-<div style="margin-top: 14px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap;">
-    <span style="background: rgba(46, 204, 113, 0.2); border: 1px solid #2ecc71; color: #a8ffb2; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500;">
-        🟢 Live Agmarknet & Data.gov.in Mandi API Connected
-    </span>
-    <button type="button" onclick="toggleApiSettings()" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; transition: 0.2s;">
-        ⚙️ API Key Settings
-    </button>
-</div>
+        <div style="margin-top: 12px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span class="sfa-badge">🟢 Live Agmarknet & Data.gov.in Mandi API</span>
+            <button type="button" class="unit-btn" onclick="toggleApiSettings()">⚙️ API Key Settings</button>
+        </div>
 
-<!-- API Key Settings Drawer (Collapsible) -->
-<div id="apiSettingsBox" style="display: none; background: rgba(0,0,0,0.6); border: 1px solid rgba(46, 204, 113, 0.4); border-radius: 14px; padding: 16px 20px; max-width: 600px; margin: 15px auto 0; text-align: left;">
-    <p style="font-size: 13px; color: #ddd; margin-bottom: 8px;">
-        🔑 <strong>Data.gov.in Official API Key:</strong> Get your free personal API key in 1 minute from <a href="https://data.gov.in/" target="_blank" style="color: #2ecc71; text-decoration: underline;">data.gov.in</a>:
-    </p>
-    <div style="display: flex; gap: 10px;">
-        <input type="text" id="customApiKey" placeholder="Paste your data.gov.in API key here" style="flex: 1; padding: 8px 12px; border-radius: 8px; border: 1px solid #555; background: #fff; color: #111; font-size: 13px;">
-        <button type="button" onclick="saveApiKey()" style="padding: 8px 16px; border: none; border-radius: 8px; background: #2ecc71; color: #fff; font-weight: 600; cursor: pointer;">Save</button>
+        <div id="apiSettingsBox" style="display: none; background: rgba(0,0,0,0.62); border: 1px solid rgba(46, 204, 113, 0.4); border-radius: 14px; padding: 16px 20px; max-width: 600px; margin: 14px auto 0; text-align: left;">
+            <p style="font-size: 0.84rem; color: #ddd; margin-bottom: 8px;">
+                🔑 <strong>Data.gov.in Official API Key:</strong> Get a free key at <a href="https://data.gov.in/" target="_blank" style="color: #2ecc71; text-decoration: underline;">data.gov.in</a>:
+            </p>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="customApiKey" placeholder="Paste your data.gov.in API key here" style="flex: 1; margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid #555; background: #fff; color: #111; font-size: 0.84rem;">
+                <button type="button" class="loc-btn" onclick="saveApiKey()">Save</button>
+            </div>
+            <div id="apiKeyMsg" style="font-size: 0.8rem; margin-top: 6px;"></div>
+        </div>
     </div>
-    <div id="apiKeyMsg" style="font-size: 12px; margin-top: 6px;"></div>
-</div>
 
-</div>
+    <div class="filters">
+        <select id="stateSelect" onchange="onStateChanged()">
+            <option value="">-- Select State --</option>
+            {% for state in states %}
+            <option value="{{ state }}">{{ state }}</option>
+            {% endfor %}
+        </select>
 
-<div class="filters">
-    <select id="stateSelect" onchange="onStateChanged()">
-        <option value="">-- Select State --</option>
-        {% for state in states %}
-        <option value="{{ state }}">{{ state }}</option>
-        {% endfor %}
-    </select>
-    
-    <select id="districtSelect" onchange="onDistrictChanged()">
-        <option value="">-- Select District --</option>
-    </select>
-    
-    <select id="commoditySelect">
-        <option value="ALL">-- All Crops in District --</option>
-        {% for commodity in commodities %}
-        <option value="{{ commodity }}">{{ commodity }}</option>
-        {% endfor %}
-    </select>
-    
-    <button class="loc-btn" onclick="fetchPricesData()">🔍 {{ text.prices_btn or 'Get Prices' }}</button>
-</div>
+        <select id="districtSelect" onchange="onDistrictChanged()">
+            <option value="">-- Select District --</option>
+        </select>
 
-<div id="loadingMsg"></div>
+        <select id="commoditySelect">
+            <option value="ALL">-- All Crops in District --</option>
+            {% for commodity in commodities %}
+            <option value="{{ commodity }}">{{ commodity }}</option>
+            {% endfor %}
+        </select>
 
-<div style="overflow-x: auto;">
-<table class="price-table" id="pricesTable" style="display:none;">
-    <thead>
-        <tr>
-            <th>Market</th>
-            <th>Crop / Commodity</th>
-            <th>Variety</th>
-            <th>Min Price (₹)</th>
-            <th>Max Price (₹)</th>
-            <th>Modal Price (₹)</th>
-            <th>Arrival Date & Source</th>
-        </tr>
-    </thead>
-    <tbody id="pricesTableBody">
-    </tbody>
-</table>
-</div>
+        <button type="button" class="loc-btn" onclick="fetchPricesData()">🔍 {{ text.prices_btn or 'Get Prices' }}</button>
+    </div>
+
+    <div id="loadingMsg"></div>
+
+    <div class="summary-cards" id="summaryCards"></div>
+
+    <div class="chart-wrap" id="chartWrap">
+        <canvas id="pricesChart" height="95"></canvas>
+    </div>
+
+    <div class="toolbar" id="tableToolbar">
+        <input type="text" id="tableSearch" placeholder="🔎 Filter by market or crop..." oninput="renderPricesView()">
+        <div class="toolbar-btns">
+            <button type="button" class="unit-btn active" id="unitQuintalBtn" onclick="setPriceUnit('quintal')">₹ / Quintal</button>
+            <button type="button" class="unit-btn" id="unitKgBtn" onclick="setPriceUnit('kg')">₹ / kg</button>
+            <button type="button" class="unit-btn" id="sortDescBtn" onclick="toggleSort()">⬇️ Highest First</button>
+        </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table class="price-table" id="pricesTable" style="display:none;">
+            <thead>
+                <tr>
+                    <th>Market</th>
+                    <th>Crop / Commodity</th>
+                    <th>Variety</th>
+                    <th id="thMin">Min Price (₹/Q)</th>
+                    <th id="thMax">Max Price (₹/Q)</th>
+                    <th id="thModal">Modal Price (₹/Q)</th>
+                    <th>Arrival Date & Source</th>
+                </tr>
+            </thead>
+            <tbody id="pricesTableBody"></tbody>
+        </table>
+    </div>
 
 </div>
 </div>
 
 <script>
+let rawPrices = [];
+let currentUnit = "quintal";
+let sortHighFirst = true;
+let chartInstance = null;
+
+function formatPrice(val) {
+    const num = Number(val);
+    if (isNaN(num)) return "-";
+    if (currentUnit === "kg") return "₹" + (num / 100).toFixed(2);
+    return "₹" + Math.round(num).toLocaleString("en-IN");
+}
+
+function setPriceUnit(unit) {
+    currentUnit = unit;
+    document.getElementById("unitQuintalBtn").classList.toggle("active", unit === "quintal");
+    document.getElementById("unitKgBtn").classList.toggle("active", unit === "kg");
+    const suffix = unit === "kg" ? "(₹/kg)" : "(₹/Q)";
+    document.getElementById("thMin").textContent = "Min Price " + suffix;
+    document.getElementById("thMax").textContent = "Max Price " + suffix;
+    document.getElementById("thModal").textContent = "Modal Price " + suffix;
+    renderPricesView();
+}
+
+function toggleSort() {
+    sortHighFirst = !sortHighFirst;
+    document.getElementById("sortDescBtn").textContent = sortHighFirst ? "⬇️ Highest First" : "⬆️ Lowest First";
+    renderPricesView();
+}
+
 async function onStateChanged() {
     await loadDistricts();
     await loadCommodities();
@@ -120,17 +327,15 @@ async function onDistrictChanged() {
 async function loadDistricts() {
     const state = document.getElementById("stateSelect").value;
     const districtSelect = document.getElementById("districtSelect");
-    
     districtSelect.innerHTML = '<option value="">-- Select District --</option>';
     if (!state) return;
-
     try {
         const res = await fetch(`/get-districts?state=${encodeURIComponent(state)}`);
         const districts = await res.json();
         districts.forEach(d => {
             const opt = document.createElement("option");
             opt.value = d;
-            opt.innerHTML = d;
+            opt.textContent = d;
             districtSelect.appendChild(opt);
         });
     } catch (e) {
@@ -142,21 +347,17 @@ async function loadCommodities() {
     const state = document.getElementById("stateSelect").value;
     const district = document.getElementById("districtSelect").value;
     const commoditySelect = document.getElementById("commoditySelect");
-    
     commoditySelect.innerHTML = '<option value="ALL">-- All Crops in District --</option>';
     if (!state) return;
-
     try {
         let url = `/get-commodities?state=${encodeURIComponent(state)}`;
-        if (district) {
-            url += `&district=${encodeURIComponent(district)}`;
-        }
+        if (district) url += `&district=${encodeURIComponent(district)}`;
         const res = await fetch(url);
         const commodities = await res.json();
         commodities.forEach(c => {
             const opt = document.createElement("option");
             opt.value = c;
-            opt.innerHTML = c;
+            opt.textContent = c;
             commoditySelect.appendChild(opt);
         });
     } catch (e) {
@@ -174,36 +375,171 @@ async function saveApiKey() {
     const msg = document.getElementById("apiKeyMsg");
     if (!key) {
         msg.style.color = "#ff6b6b";
-        msg.innerText = "Please enter an API key.";
+        msg.textContent = "Please enter an API key.";
         return;
     }
     try {
         const res = await fetch("/set-datagov-key", {
             method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({api_key: key})
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ api_key: key })
         });
         const data = await res.json();
-        if (data.status === "success") {
-            msg.style.color = "#2ecc71";
-            msg.innerText = "✅ " + data.message;
-        } else {
-            msg.style.color = "#ff6b6b";
-            msg.innerText = "❌ " + data.message;
-        }
+        msg.style.color = data.status === "success" ? "#2ecc71" : "#ff6b6b";
+        msg.textContent = (data.status === "success" ? "✅ " : "❌ ") + data.message;
     } catch (e) {
         msg.style.color = "#ff6b6b";
-        msg.innerText = "Error saving API key: " + e;
+        msg.textContent = "Error saving API key: " + e;
     }
+}
+
+function renderChart(items) {
+    const wrap = document.getElementById("chartWrap");
+    if (typeof Chart === "undefined" || !items.length) {
+        wrap.style.display = "none";
+        return;
+    }
+    const sample = items.slice(0, 10);
+    const divisor = currentUnit === "kg" ? 100 : 1;
+    const labels = sample.map(i => (i.market || "").slice(0, 14) + " (" + (i.commodity || "").slice(0, 8) + ")");
+    const minData = sample.map(i => Number((Number(i.min_price) / divisor).toFixed(2)));
+    const modalData = sample.map(i => Number((Number(i.modal_price) / divisor).toFixed(2)));
+    const maxData = sample.map(i => Number((Number(i.max_price) / divisor).toFixed(2)));
+
+    wrap.style.display = "block";
+    const ctx = document.getElementById("pricesChart").getContext("2d");
+    if (chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [
+                { label: "Min", data: minData, backgroundColor: "rgba(52, 152, 219, 0.72)", borderRadius: 4 },
+                { label: "Modal", data: modalData, backgroundColor: "rgba(46, 204, 113, 0.88)", borderRadius: 4 },
+                { label: "Max", data: maxData, backgroundColor: "rgba(241, 196, 15, 0.78)", borderRadius: 4 }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { labels: { color: "#eef5ef" } } },
+            scales: {
+                x: { ticks: { color: "#d8e6dc", maxRotation: 25 } },
+                y: { ticks: { color: "#d8e6dc" }, grid: { color: "rgba(255,255,255,0.08)" } }
+            }
+        }
+    });
+}
+
+function renderPricesView() {
+    const query = (document.getElementById("tableSearch").value || "").trim().toLowerCase();
+    const tbody = document.getElementById("pricesTableBody");
+    const table = document.getElementById("pricesTable");
+    const sumBox = document.getElementById("summaryCards");
+
+    let filtered = rawPrices.filter(item => {
+        if (!query) return true;
+        return String(item.market || "").toLowerCase().includes(query) ||
+               String(item.commodity || "").toLowerCase().includes(query);
+    });
+
+    filtered.sort((a, b) => sortHighFirst
+        ? Number(b.modal_price || 0) - Number(a.modal_price || 0)
+        : Number(a.modal_price || 0) - Number(b.modal_price || 0));
+
+    tbody.innerHTML = "";
+    if (!filtered.length) {
+        table.style.display = "none";
+        sumBox.style.display = "none";
+        document.getElementById("chartWrap").style.display = "none";
+        return;
+    }
+
+    const bestPrice = Math.max(...filtered.map(i => Number(i.modal_price || 0)));
+    const avgPrice = filtered.reduce((acc, i) => acc + Number(i.modal_price || 0), 0) / filtered.length;
+    const bestItem = filtered.find(i => Number(i.modal_price || 0) === bestPrice);
+
+    sumBox.innerHTML = "";
+    [
+        { label: "Markets Listed", val: String(filtered.length) },
+        { label: "Average Modal Price", val: formatPrice(avgPrice) },
+        { label: "🏆 Highest Price", val: formatPrice(bestPrice) },
+        { label: "Best Mandi", val: bestItem ? bestItem.market : "-" }
+    ].forEach(c => {
+        const div = document.createElement("div");
+        div.className = "sum-card";
+        const sm = document.createElement("small");
+        sm.textContent = c.label;
+        const st = document.createElement("strong");
+        st.textContent = c.val;
+        st.style.fontSize = c.label === "Best Mandi" ? "1rem" : "1.25rem";
+        div.appendChild(sm);
+        div.appendChild(st);
+        sumBox.appendChild(div);
+    });
+    sumBox.style.display = "grid";
+
+    filtered.forEach(item => {
+        const isBest = Number(item.modal_price || 0) === bestPrice && bestPrice > 0;
+        const tr = document.createElement("tr");
+        if (isBest) tr.className = "best-mandi-row";
+
+        const isLive = item.source && item.source.toLowerCase().includes("live");
+        const badgeClass = isLive ? "sfa-badge" : "sfa-badge sfa-badge-blue";
+
+        const tdMarket = document.createElement("td");
+        const mStrong = document.createElement("strong");
+        mStrong.textContent = item.market || "-";
+        tdMarket.appendChild(mStrong);
+        if (isBest) {
+            const b = document.createElement("span");
+            b.className = "sfa-badge sfa-badge-amber";
+            b.style.marginLeft = "6px";
+            b.textContent = "🏆 Best";
+            tdMarket.appendChild(b);
+        }
+
+        const tdCrop = document.createElement("td");
+        tdCrop.textContent = "🌾 " + (item.commodity || "-");
+
+        const tdVar = document.createElement("td");
+        tdVar.style.opacity = "0.85";
+        tdVar.textContent = item.variety || "Standard";
+
+        const tdMin = document.createElement("td");
+        tdMin.textContent = formatPrice(item.min_price);
+
+        const tdMax = document.createElement("td");
+        tdMax.textContent = formatPrice(item.max_price);
+
+        const tdModal = document.createElement("td");
+        tdModal.style.color = "#2ecc71";
+        tdModal.style.fontWeight = "700";
+        tdModal.textContent = formatPrice(item.modal_price);
+
+        const tdSrc = document.createElement("td");
+        const dateDiv = document.createElement("div");
+        dateDiv.style.fontSize = "12px";
+        dateDiv.textContent = "📅 " + (item.arrival_date || "Today");
+        const srcBadge = document.createElement("span");
+        srcBadge.className = badgeClass;
+        srcBadge.style.marginTop = "4px";
+        srcBadge.textContent = item.source || "Live Agmarknet API";
+        tdSrc.appendChild(dateDiv);
+        tdSrc.appendChild(srcBadge);
+
+        [tdMarket, tdCrop, tdVar, tdMin, tdMax, tdModal, tdSrc].forEach(td => tr.appendChild(td));
+        tbody.appendChild(tr);
+    });
+
+    table.style.display = "table";
+    renderChart(filtered);
 }
 
 async function fetchPricesData() {
     const state = document.getElementById("stateSelect").value;
     const district = document.getElementById("districtSelect").value;
     const commodity = document.getElementById("commoditySelect").value || "ALL";
-    
-    const table = document.getElementById("pricesTable");
-    const tbody = document.getElementById("pricesTableBody");
     const loading = document.getElementById("loadingMsg");
 
     if (!state || !district) {
@@ -211,54 +547,57 @@ async function fetchPricesData() {
         return;
     }
 
-    table.style.display = "none";
-    tbody.innerHTML = "";
-    loading.innerHTML = "🌾 Querying Live Government Mandi API (Agmarknet & Data.gov.in)...";
+    document.getElementById("pricesTable").style.display = "none";
+    document.getElementById("tableToolbar").style.display = "none";
+    document.getElementById("summaryCards").style.display = "none";
+    document.getElementById("chartWrap").style.display = "none";
+    loading.textContent = "🌾 Querying Live Government Mandi API (Agmarknet & Data.gov.in)...";
 
     try {
         const res = await fetch(`/get-prices-data?state=${encodeURIComponent(state)}&district=${encodeURIComponent(district)}&commodity=${encodeURIComponent(commodity)}`);
         const data = await res.json();
-        
-        loading.innerHTML = "";
+        loading.textContent = "";
 
-        if (data.error || data.length === 0) {
-            loading.innerHTML = "❌ No price data found for the selected criteria.";
+        if (data.error || !Array.isArray(data) || data.length === 0) {
+            loading.textContent = "❌ No price data found for the selected criteria.";
             return;
         }
 
-        data.forEach(item => {
-            const tr = document.createElement("tr");
-            const isLive = item.source && item.source.toLowerCase().includes("live");
-            const badgeStyle = isLive 
-                ? "background:rgba(46, 204, 113, 0.2); color:#2ecc71; border:1px solid #2ecc71;" 
-                : "background:rgba(52, 152, 219, 0.2); color:#3498db; border:1px solid #3498db;";
-            tr.innerHTML = `
-                <td><strong>${item.market}</strong></td>
-                <td>🌾 ${item.commodity || '-'}</td>
-                <td style="opacity:0.85;">${item.variety || 'Standard'}</td>
-                <td>₹${item.min_price}</td>
-                <td>₹${item.max_price}</td>
-                <td style="color:#2ecc71; font-weight:bold; font-size:15px;">₹${item.modal_price}</td>
-                <td>
-                    <div style="font-size:12px; font-weight:600; opacity:0.9;">📅 ${item.arrival_date || 'Today'}</div>
-                    <span style="display:inline-block; margin-top:4px; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:600; ${badgeStyle}">
-                        ${item.source || 'Live Agmarknet API'}
-                    </span>
-                </td>
-            `;
-            tbody.appendChild(tr);
-        });
-
-        table.style.display = "table";
-
+        rawPrices = data;
+        document.getElementById("tableToolbar").style.display = "flex";
+        renderPricesView();
     } catch (e) {
-        loading.innerHTML = "⚠️ Error fetching price data.";
+        loading.textContent = "⚠️ Error fetching price data.";
         console.error(e);
     }
 }
-</script>
 
-</body>
-</html>
+// Pre-select state/district from URL query (?state=...&district=...) or user's profile
+(async function autoPreselect() {
+    const params = new URLSearchParams(window.location.search);
+    const paramState = params.get("state") || document.body.getAttribute("data-user-state") || "";
+    const paramDistrict = params.get("district") || "";
+    const stateEl = document.getElementById("stateSelect");
+
+    if (paramState) {
+        const match = Array.from(stateEl.options).find(o => o.value.toLowerCase() === paramState.toLowerCase());
+        if (match) {
+            stateEl.value = match.value;
+            await loadDistricts();
+            if (paramDistrict) {
+                const distEl = document.getElementById("districtSelect");
+                const dMatch = Array.from(distEl.options).find(o => o.value.toLowerCase() === paramDistrict.toLowerCase());
+                if (dMatch) {
+                    distEl.value = dMatch.value;
+                    await loadCommodities();
+                    fetchPricesData();
+                }
+            } else {
+                await loadCommodities();
+            }
+        }
+    }
+})();
+</script>
 
 {% endblock %}

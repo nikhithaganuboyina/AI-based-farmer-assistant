@@ -10,6 +10,7 @@ import os
 import math
 from werkzeug.utils import secure_filename  
 import uuid
+from datetime import timedelta
 from predict_disease import predict_disease
 from utils.disease_solutions import get_disease_solution
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -615,9 +616,18 @@ LANGUAGES = {
 # ---------------- Flask App ----------------
 
 app = Flask(__name__)
-app.secret_key = "supersecretkey"
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "supersecretkey")
+app.permanent_session_lifetime = timedelta(days=30)
 
-# ✅ Inject language globally
+def _normalize_phone(raw):
+    digits = "".join(ch for ch in str(raw or "") if ch.isdigit())
+    if len(digits) > 10:
+        return digits[-10:]
+    return digits
+
+_TRANSLATION_CACHE = {}
+
+# ✅ Inject language & safe user info globally
 @app.context_processor
 def inject_globals():
 
@@ -628,15 +638,34 @@ def inject_globals():
             return text
         if lang == "en":
             return text
+        text_str = str(text)
+        cache_key = (lang, text_str)
+        if cache_key in _TRANSLATION_CACHE:
+            return _TRANSLATION_CACHE[cache_key]
         try:
-            return translate_text(text, lang)
-        except:
-            return text
+            translated = translate_text(text_str, lang)
+            # Only cache when an actual translation succeeded (never freeze error fallback)
+            if translated and translated.strip() and translated != text_str:
+                _TRANSLATION_CACHE[cache_key] = translated
+            return translated or text_str
+        except Exception:
+            return text_str
+
+    current_user = None
+    user_email = session.get("user_email")
+    if user_email:
+        try:
+            u = Farmer.query.filter(db.func.lower(Farmer.email) == user_email.lower()).first()
+            if u:
+                current_user = {"name": u.name, "state": u.state}
+        except Exception:
+            current_user = None
 
     return dict(
         text=LANGUAGES.get(lang, LANGUAGES["en"]),
         translate=translate,
-        current_lang=lang
+        current_lang=lang,
+        current_user=current_user
     )
 
 # ---------------- Chatbot Logic ----------------
@@ -721,7 +750,7 @@ df_prices = pd.read_csv("data/market_prices.csv")
 
 # ---------------- Weather API ----------------
 
-API_KEY = "546fa3458a4cb31dd7b7b47cb274188b"
+API_KEY = os.environ.get("OPENWEATHER_API_KEY", "")
 
 # ---------------- Routes ----------------
 #-----------------Welcome-----------------#
@@ -731,30 +760,58 @@ def welcome():
 
 @app.route("/set-language", methods=["POST"])
 def set_language():
-    lang = request.form.get("lang")
+    lang = request.form.get("lang", "en").strip().lower()
+    if lang not in SUPPORTED_LANGUAGES:
+        lang = "en"
     session["lang"] = lang
     return redirect(request.referrer or url_for("welcome"))
+
+@app.route("/guest")
+def guest_login():
+    session.pop("user_email", None)
+    session["guest_mode"] = True
+    session.permanent = True
+    return redirect(url_for("dashboard"))
 
 #------------------------Registration-------------------------#
 @app.route("/register", methods=['GET','POST'])
 def register():
     if request.method == 'POST':
-        name = request.form['name']
-        state = request.form['state']
-        email = request.form['email']
-        phone = request.form['phone']
+        lang = session.get("lang", "en")
+        name = request.form.get('name', '').strip()
+        state = (request.form.get('state_select') or request.form.get('state') or '').strip()
+        raw_email = request.form.get('email', '').strip()
+        phone = request.form.get('phone', '').strip()
+        norm_phone = _normalize_phone(phone)
 
-        existing_user = Farmer.query.filter_by(email=email).first()
-        if existing_user:
-            lang = session.get("lang", "en")
-            flash(translate_text("Email already registered!", lang))
-            return redirect(url_for('login'))
+        if not name or not norm_phone or len(norm_phone) < 10:
+            flash(translate_text("Please enter your name and a valid 10-digit mobile number.", lang))
+            return redirect(url_for('register'))
 
-        farmer = Farmer(name=name, state=state, email=email, phone=phone)
+        # If phone is already registered, log the farmer straight in
+        for existing_f in Farmer.query.all():
+            if _normalize_phone(existing_f.phone) == norm_phone:
+                session.pop("guest_mode", None)
+                session['user_email'] = existing_f.email
+                session.permanent = True
+                return redirect(url_for('dashboard'))
+
+        # Email is optional — use a unique internal placeholder if blank (zero DB migration needed)
+        email = raw_email if raw_email else f"phone_{norm_phone}@farmer.local"
+
+        if raw_email:
+            existing_user = Farmer.query.filter(db.func.lower(Farmer.email) == email.lower()).first()
+            if existing_user:
+                flash(translate_text("Email already registered! Please login.", lang))
+                return redirect(url_for('login'))
+
+        farmer = Farmer(name=name, state=state or "India", email=email, phone=norm_phone)
         db.session.add(farmer)
         db.session.commit()
 
-        session['user_email'] = email
+        session.pop("guest_mode", None)
+        session['user_email'] = farmer.email
+        session.permanent = True
         return redirect(url_for('dashboard'))
 
     return render_template("register.html")
@@ -763,17 +820,34 @@ def register():
 @app.route('/login', methods=['GET','POST'])
 def login():
     if request.method == 'POST':
-        email = request.form['email'].strip()
-        phone = request.form['phone'].strip()
+        lang = session.get("lang", "en")
+        email = request.form.get('email', '').strip()
+        phone = request.form.get('phone', '').strip()
+        norm_phone = _normalize_phone(phone)
 
-        user = Farmer.query.filter_by(email=email, phone=phone).first()
+        user = None
+        if email and norm_phone:
+            candidates = Farmer.query.filter(db.func.lower(Farmer.email) == email.lower()).all()
+            for c in candidates:
+                if _normalize_phone(c.phone) == norm_phone:
+                    user = c
+                    break
+        elif norm_phone:
+            # Phone-number-only login (farmer-friendly, no email needed!)
+            for c in Farmer.query.all():
+                if _normalize_phone(c.phone) == norm_phone:
+                    user = c
+                    break
+        elif email:
+            user = Farmer.query.filter(db.func.lower(Farmer.email) == email.lower()).first()
 
         if user:
-            session['user_email'] = email
+            session.pop("guest_mode", None)
+            session['user_email'] = user.email
+            session.permanent = True
             return redirect(url_for('dashboard'))
         else:
-            lang = session.get("lang", "en")
-            flash(translate_text("Invalid email or phone!", lang))
+            flash(translate_text("Mobile number not found. Please register or continue as Guest.", lang))
             return redirect(url_for('login'))
 
     return render_template('login.html')
@@ -782,17 +856,20 @@ def login():
 @app.route('/logout')
 def logout():
     session.pop('user_email', None)
+    session.pop('guest_mode', None)
     return redirect(url_for('welcome'))
 
 #----------------Dashboard-----------------#
 @app.route("/dashboard")
 def dashboard():
-    if 'user_email' not in session:
+    if 'user_email' not in session and not session.get('guest_mode'):
         lang = session.get("lang", "en")
-        flash(translate_text("Please login first!", lang))
+        flash(translate_text("Please login or continue as Guest!", lang))
         return redirect(url_for('login'))
 
-    user = Farmer.query.filter_by(email=session['user_email']).first()
+    user = None
+    if 'user_email' in session:
+        user = Farmer.query.filter(db.func.lower(Farmer.email) == session['user_email'].lower()).first()
     return render_template("dashboard.html", user=user)
 
 # ---------------- Disease Detector ----------------

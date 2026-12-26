@@ -2,142 +2,331 @@
 
 {% block content %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>{{ text.soil }}</title>
-
 <style>
-
-body{
-margin:0;
-font-family:'Segoe UI',sans-serif;
-background:url("/static/images/soil_bg.png") no-repeat center/cover;
-min-height:100vh;
+body {
+    margin: 0;
+    font-family: 'Segoe UI', 'Poppins', sans-serif;
+    background: url("/static/images/soil_bg.png") no-repeat center/cover;
+    background-attachment: fixed;
+    min-height: 100vh;
 }
 
-.overlay{
-min-height:100vh;
-background:rgba(0,0,0,0.45);
-display:flex;
-justify-content:center;
-align-items:center;
-padding:30px;
+.overlay {
+    min-height: 100vh;
+    background: rgba(8, 16, 12, 0.48);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 28px 16px 86px;
 }
 
-.container{
-width:100%;
-max-width:900px;
-background:rgba(255,255,255,0.12);
-backdrop-filter:blur(14px);
-border-radius:25px;
-padding:30px;
-color:#fff;
-box-shadow:0 25px 50px rgba(0,0,0,0.5);
+.container {
+    width: 100%;
+    max-width: 1040px;
+    background: rgba(18, 28, 24, 0.70);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 26px;
+    padding: 28px;
+    color: #fff;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
 }
 
-h2{
-text-align:center;
-margin-bottom:20px;
-color:#2ecc71;
+h2 {
+    text-align: center;
+    margin-bottom: 18px;
+    color: #2ecc71;
+    font-size: 1.9rem;
 }
 
-select{
-width:100%;
-padding:12px;
-border-radius:12px;
-border:none;
-margin-bottom:20px;
-font-size:1rem;
+.soil-selectors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
 }
 
-.card{
-background:rgba(50,50,50,0.6);
-border-left:5px solid #2ecc71;
-padding:15px;
-border-radius:12px;
-margin-bottom:15px;
+@media (max-width: 640px) {
+    .soil-selectors { grid-template-columns: 1fr; }
 }
 
-.label{
-font-weight:bold;
-color:#2ecc71;
+.soil-selectors select {
+    width: 100%;
+    margin: 0 !important;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 0.96rem;
+    background: rgba(255, 255, 255, 0.95);
+    color: #111;
+    font-weight: 600;
 }
 
+.soil-columns {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+}
+
+.soil-columns.comparing {
+    grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 780px) {
+    .soil-columns.comparing { grid-template-columns: 1fr; }
+}
+
+.soil-panel {
+    background: rgba(0, 0, 0, 0.40);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.soil-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.soil-swatch {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    flex-shrink: 0;
+}
+
+.soil-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.stat-box {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    font-size: 0.8rem;
+}
+
+.stat-box strong {
+    display: block;
+    color: #2ecc71;
+    font-size: 0.95rem;
+    margin-top: 2px;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.08);
+    border-left: 4px solid #2ecc71;
+    padding: 13px 16px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.label {
+    font-weight: 700;
+    color: #a8ffb2;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.crop-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.crop-chip {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(46, 204, 113, 0.22);
+    border: 1px solid rgba(46, 204, 113, 0.55);
+    color: #d6ffe0;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.crop-chip:hover {
+    background: rgba(46, 204, 113, 0.40);
+}
 </style>
-</head>
-
-<body>
 
 <div class="overlay">
-
 <div class="container">
 
-<h2>🌱 {{ text.soil_title }}</h2>
+    <h2>🌱 {{ text.soil_title }}</h2>
 
-<select id="soilSelect" onchange="loadSoilData()">
-<option value="">-- {{ text.select_soil }} --</option>
-<option value="Loamy">{{ translate("Loamy") }}</option>
-<option value="Clay">{{ translate("Clay") }}</option>
-<option value="Sandy">{{ translate("Sandy") }}</option>
-<option value="Silty">{{ translate("Silty") }}</option>
-<option value="Black">{{ translate("Black (Regur)") }}</option>
-<option value="Red">{{ translate("Red") }}</option>
-<option value="Laterite">{{ translate("Laterite") }}</option>
-<option value="Alluvial">{{ translate("Alluvial") }}</option>
-<option value="Desert">{{ translate("Desert / Arid") }}</option>
-<option value="Mountain">{{ translate("Mountain / Forest") }}</option>
-<option value="Peaty">{{ translate("Peaty / Marshy") }}</option>
-<option value="Saline">{{ translate("Saline / Alkaline") }}</option>
-</select>
+    <div class="soil-selectors">
+        <select id="soilSelect" onchange="loadSoilPanels()">
+            <option value="">-- {{ text.select_soil }} --</option>
+            <option value="Loamy">{{ translate("Loamy") }}</option>
+            <option value="Clay">{{ translate("Clay") }}</option>
+            <option value="Sandy">{{ translate("Sandy") }}</option>
+            <option value="Silty">{{ translate("Silty") }}</option>
+            <option value="Black">{{ translate("Black (Regur)") }}</option>
+            <option value="Red">{{ translate("Red") }}</option>
+            <option value="Laterite">{{ translate("Laterite") }}</option>
+            <option value="Alluvial">{{ translate("Alluvial") }}</option>
+            <option value="Desert">{{ translate("Desert / Arid") }}</option>
+            <option value="Mountain">{{ translate("Mountain / Forest") }}</option>
+            <option value="Peaty">{{ translate("Peaty / Marshy") }}</option>
+            <option value="Saline">{{ translate("Saline / Alkaline") }}</option>
+        </select>
 
-<div id="soilResult"></div>
+        <select id="soilCompare" onchange="loadSoilPanels()">
+            <option value="">⚖️ Compare with another soil (optional)</option>
+            <option value="Loamy">Loamy</option>
+            <option value="Clay">Clay</option>
+            <option value="Sandy">Sandy</option>
+            <option value="Silty">Silty</option>
+            <option value="Black">Black (Regur)</option>
+            <option value="Red">Red</option>
+            <option value="Laterite">Laterite</option>
+            <option value="Alluvial">Alluvial</option>
+            <option value="Desert">Desert / Arid</option>
+            <option value="Mountain">Mountain / Forest</option>
+            <option value="Peaty">Peaty / Marshy</option>
+            <option value="Saline">Saline / Alkaline</option>
+        </select>
+    </div>
+
+    <div id="soilResult" class="soil-columns"></div>
 
 </div>
 </div>
 
 <script>
+const SOIL_META = {
+    Loamy:    { color: "#6b4f35", ph: "6.0 – 7.0", water: "High", fertility: "Very High" },
+    Clay:     { color: "#7a5b47", ph: "6.0 – 7.5", water: "Very High", fertility: "High" },
+    Sandy:    { color: "#d4b483", ph: "5.5 – 6.5", water: "Low", fertility: "Low" },
+    Silty:    { color: "#9c8266", ph: "6.0 – 7.2", water: "High", fertility: "High" },
+    Black:    { color: "#2d2926", ph: "7.2 – 8.5", water: "Very High", fertility: "High" },
+    Red:      { color: "#a94438", ph: "5.5 – 6.8", water: "Medium", fertility: "Medium" },
+    Laterite: { color: "#b55239", ph: "5.0 – 6.0", water: "Medium", fertility: "Low" },
+    Alluvial: { color: "#8c7b65", ph: "6.5 – 7.8", water: "High", fertility: "Very High" },
+    Desert:   { color: "#e0c097", ph: "7.5 – 8.5", water: "Very Low", fertility: "Low" },
+    Mountain: { color: "#4e4339", ph: "5.0 – 6.5", water: "Medium", fertility: "High" },
+    Peaty:    { color: "#3b302a", ph: "4.5 – 5.8", water: "Very High", fertility: "Medium" },
+    Saline:   { color: "#c2b8a3", ph: "8.2 – 9.5", water: "Low", fertility: "Low" }
+};
 
-async function loadSoilData(){
+async function buildSoilPanel(soil) {
+    const res = await fetch(`/get-soil?soil=${encodeURIComponent(soil)}`);
+    const data = await res.json();
+    const panel = document.createElement("div");
+    panel.className = "soil-panel";
 
-const soil=document.getElementById("soilSelect").value;
-const resultBox=document.getElementById("soilResult");
+    if (data.error) {
+        panel.textContent = data.error;
+        return panel;
+    }
 
-if(!soil){
-resultBox.innerHTML="";
-return;
+    const meta = SOIL_META[soil] || { color: "#6b4f35", ph: "6.0 – 7.5", water: "Medium", fertility: "Medium" };
+
+    const hero = document.createElement("div");
+    hero.className = "soil-hero";
+    const swatch = document.createElement("div");
+    swatch.className = "soil-swatch";
+    swatch.style.background = meta.color;
+    const titleWrap = document.createElement("div");
+    const h3 = document.createElement("h3");
+    h3.style.margin = "0";
+    h3.style.color = "#ffffff";
+    h3.textContent = soil + " Soil";
+    const sub = document.createElement("small");
+    sub.style.color = "#cdeed4";
+    sub.textContent = "Profile & crop recommendations";
+    titleWrap.appendChild(h3);
+    titleWrap.appendChild(sub);
+    hero.appendChild(swatch);
+    hero.appendChild(titleWrap);
+    panel.appendChild(hero);
+
+    const stats = document.createElement("div");
+    stats.className = "soil-stats";
+    [
+        { k: "pH Range", v: meta.ph },
+        { k: "Water Hold", v: meta.water },
+        { k: "Fertility", v: meta.fertility }
+    ].forEach(s => {
+        const b = document.createElement("div");
+        b.className = "stat-box";
+        b.textContent = s.k;
+        const st = document.createElement("strong");
+        st.textContent = s.v;
+        b.appendChild(st);
+        stats.appendChild(b);
+    });
+    panel.appendChild(stats);
+
+    const addCard = (label, textVal, isCrops) => {
+        const c = document.createElement("div");
+        c.className = "card";
+        const l = document.createElement("span");
+        l.className = "label";
+        l.textContent = label;
+        c.appendChild(l);
+
+        if (isCrops) {
+            const chips = document.createElement("div");
+            chips.className = "crop-chips";
+            String(textVal || "").split(",").map(s => s.trim()).filter(Boolean).forEach(crop => {
+                const a = document.createElement("a");
+                a.href = "/prices";
+                a.className = "crop-chip";
+                a.title = "Check market prices";
+                a.textContent = "🌾 " + crop + " →";
+                chips.appendChild(a);
+            });
+            c.appendChild(chips);
+        } else {
+            const body = document.createElement("div");
+            body.textContent = textVal || "-";
+            c.appendChild(body);
+        }
+        panel.appendChild(c);
+    };
+
+    addCard("✅ {{ text.advantages }}", data.advantages, false);
+    addCard("⚠️ {{ text.limitations }}", data.limitations, false);
+    addCard("🌾 {{ text.best_crops }}", data.best_crops, true);
+    addCard("🧪 {{ text.fertilizer_tips }}", data.fertilizer_tips, false);
+    addCard("🐛 {{ text.pest_management }}", data.pest_management, false);
+
+    return panel;
 }
 
-resultBox.innerHTML="🌿 {{ text.loading_soil }}";
+async function loadSoilPanels() {
+    const soil1 = document.getElementById("soilSelect").value;
+    const soil2 = document.getElementById("soilCompare").value;
+    const resultBox = document.getElementById("soilResult");
 
-try{
+    resultBox.innerHTML = "";
+    resultBox.classList.remove("comparing");
 
-const res=await fetch(`/get-soil?soil=${encodeURIComponent(soil)}`);
-const data=await res.json();
+    if (!soil1 && !soil2) return;
 
-if(data.error){
-resultBox.innerHTML=`<div class="card">${data.error}</div>`;
-return;
+    const chosen = [soil1, soil2].filter(Boolean);
+    if (chosen.length === 2) resultBox.classList.add("comparing");
+
+    try {
+        const panels = await Promise.all(chosen.map(buildSoilPanel));
+        panels.forEach(p => resultBox.appendChild(p));
+    } catch (_) {
+        resultBox.innerHTML = '<div class="soil-panel">⚠️ {{ text.error_loading_soil }}</div>';
+    }
 }
-
-resultBox.innerHTML=`
-<div class="card"><span class="label">✅ {{ text.advantages }}:</span><br>${data.advantages}</div>
-<div class="card"><span class="label">⚠️ {{ text.limitations }}:</span><br>${data.limitations}</div>
-<div class="card"><span class="label">🌾 {{ text.best_crops }}:</span><br>${data.best_crops}</div>
-<div class="card"><span class="label">🧪 {{ text.fertilizer_tips }}:</span><br>${data.fertilizer_tips}</div>
-<div class="card"><span class="label">🐛 {{ text.pest_management }}:</span><br>${data.pest_management}</div>
-`;
-
-}catch(err){
-resultBox.innerHTML=`<div class="card">⚠️ {{ text.error_loading_soil }}</div>`;
-}
-
-}
-
 </script>
-
-</body>
-</html>
 
 {% endblock %}

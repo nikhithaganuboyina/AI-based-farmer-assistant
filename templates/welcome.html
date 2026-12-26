@@ -2,149 +2,185 @@
 
 {% block content %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Farmer Assistant</title>
-
 <style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:'Segoe UI',sans-serif;
+html, body {
+    height: 100%;
+    margin: 0;
 }
 
-html,body{
-height:100%;
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    position: relative;
+    background-image: url('/static/images/farmer_background.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    padding: 20px;
 }
 
-body{
-display:flex;
-justify-content:center;
-align-items:center;
-color:white;
-position:relative;
-background-size:cover;
-background-position:center;
-background-repeat:no-repeat;
-height:100vh;
+.overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.56);
+    z-index: 0;
 }
 
-.overlay{
-position:absolute;
-top:0;
-left:0;
-width:100%;
-height:100%;
-background-color:rgba(0,0,0,0.6);
-z-index:0;
+.welcome-box {
+    position: relative;
+    z-index: 10;
+    background: rgba(12, 22, 16, 0.70);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(46, 204, 113, 0.35);
+    padding: 36px 38px;
+    border-radius: 24px;
+    text-align: center;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
 }
 
-.welcome-box{
-position:relative;
-z-index:1;
-background:rgba(0,0,0,0.4);
-padding:40px 50px;
-border-radius:20px;
-text-align:center;
-max-width:450px;
+.welcome-box h1 {
+    font-size: clamp(2rem, 5vw, 2.7rem);
+    margin-bottom: 10px;
+    color: #ffffff;
 }
 
-.welcome-box h1{
-font-size:3rem;
-margin-bottom:20px;
+.welcome-sub {
+    font-size: 0.94rem;
+    color: #d4f4dc;
+    margin-bottom: 18px;
 }
 
-select{
-padding:8px 12px;
-font-size:1rem;
-border-radius:10px;
-border:none;
-margin-bottom:20px;
+.lang-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
 }
 
-.btn{
-display:inline-block;
-padding:12px 28px;
-font-size:16px;
-border-radius:25px;
-border:none;
-cursor:pointer;
-background:linear-gradient(135deg,#2ecc71,#27ae60);
-color:#154c32;
-margin:8px;
-transition:transform 0.3s;
+.lang-row select {
+    flex: 1;
+    max-width: 210px;
+    margin: 0 !important;
+    padding: 10px 12px;
+    font-size: 0.96rem;
+    border-radius: 12px;
+    border: none;
+    background: #ffffff;
+    color: #111;
+    font-weight: 600;
 }
 
-.btn:hover{
-transform:scale(1.05);
+.lang-row button {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-.btn.secondary{
-background:linear-gradient(135deg,#3498db,#2980b9);
-color:white;
+.lang-row button:hover {
+    background: rgba(255, 255, 255, 0.34);
 }
 
+.guest-cta {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    margin: 8px 0 14px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    box-shadow: 0 8px 22px rgba(46, 204, 113, 0.40);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.guest-cta:hover {
+    transform: scale(1.03);
+    box-shadow: 0 10px 26px rgba(46, 204, 113, 0.55);
+}
+
+.auth-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.auth-row .btn {
+    flex: 1;
+    margin: 0;
+    padding: 11px 16px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    border-radius: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.auth-row .btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+    transform: translateY(-1px);
+}
+
+.auth-row .btn.secondary {
+    background: rgba(52, 152, 219, 0.45);
+    border-color: rgba(52, 152, 219, 0.72);
+}
+
+.tiny-hint {
+    font-size: 0.78rem;
+    color: rgba(220, 240, 226, 0.80);
+    margin-top: 12px;
+}
 </style>
-
-</head>
-
-<body class="welcome-page" style="background-image:url('/static/images/farmer_background.jpg');">
 
 <div class="overlay"></div>
 
 <div class="welcome-box">
 
-<h1>{{ text.greeting if text.greeting else "Hey Farmer..." }}</h1>
+    <h1>🌾 {{ text.greeting if text.greeting else "Hey Farmer..." }}</h1>
+    <p class="welcome-sub">{{ translate("No email needed — start in one tap") }}</p>
 
-<form method="POST" action="/set-language">
+    <form method="POST" action="/set-language" class="lang-row">
+        <select name="lang" aria-label="Select language">
+            <option value="en" {% if current_lang == 'en' %}selected{% endif %}>English</option>
+            <option value="ml" {% if current_lang == 'ml' %}selected{% endif %}>Malayalam</option>
+            <option value="ta" {% if current_lang == 'ta' %}selected{% endif %}>Tamil</option>
+            <option value="te" {% if current_lang == 'te' %}selected{% endif %}>Telugu</option>
+            <option value="kn" {% if current_lang == 'kn' %}selected{% endif %}>Kannada</option>
+            <option value="hi" {% if current_lang == 'hi' %}selected{% endif %}>Hindi</option>
+        </select>
+        <button type="submit">{{ translate("Continue") }}</button>
+    </form>
 
-<select name="lang">
+    <a href="{{ url_for('guest_login') }}" class="guest-cta">
+        🚀 {{ translate("Start Without Login") }} →
+    </a>
 
-<option value="en" {% if current_lang == 'en' %}selected{% endif %}>English</option>
-<option value="ml" {% if current_lang == 'ml' %}selected{% endif %}>Malayalam</option>
-<option value="ta" {% if current_lang == 'ta' %}selected{% endif %}>Tamil</option>
-<option value="te" {% if current_lang == 'te' %}selected{% endif %}>Telugu</option>
-<option value="kn" {% if current_lang == 'kn' %}selected{% endif %}>Kannada</option>
-<option value="hi" {% if current_lang == 'hi' %}selected{% endif %}>Hindi</option>
+    <div class="auth-row">
+        <a href="{{ url_for('register') }}" class="btn">📝 {{ text.register }}</a>
+        <a href="{{ url_for('login') }}" class="btn secondary">📱 {{ text.login }}</a>
+    </div>
 
-</select>
-
-<button type="submit">
-{{ translate("Continue") }}
-</button>
-
-</form>
-
-<br>
-
-<button class="btn" onclick="goToRegister()">
-{{ text.register }}
-</button>
-
-<button class="btn secondary" onclick="goToLogin()">
-{{ text.login }}
-</button>
+    <div class="tiny-hint">{{ translate("Login only uses your 10-digit mobile number") }}</div>
 
 </div>
-
-<script>
-
-function goToRegister(){
-window.location.href="/register";
-}
-
-function goToLogin(){
-window.location.href="/login";
-}
-
-</script>
-
-</body>
-</html>
 
 {% endblock %}

@@ -2,179 +2,307 @@
 
 {% block content %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>{{ text.calendar }}</title>
-
 <style>
-
-body{
-margin:0;
-font-family:'Segoe UI',sans-serif;
-background:url("/static/images/calendar_bg.png") no-repeat center/cover;
-min-height:100vh;
+body {
+    margin: 0;
+    font-family: 'Segoe UI', 'Poppins', sans-serif;
+    background: url("/static/images/calendar_bg.png") no-repeat center/cover;
+    background-attachment: fixed;
+    min-height: 100vh;
 }
 
-.overlay{
-min-height:100vh;
-background:rgba(0,0,0,0.45);
-display:flex;
-justify-content:center;
-align-items:center;
-padding:30px;
+.overlay {
+    min-height: 100vh;
+    background: rgba(8, 16, 12, 0.48);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 28px 16px 86px;
 }
 
-.container{
-width:100%;
-max-width:900px;
-background:rgba(255,255,255,0.12);
-backdrop-filter:blur(14px);
-border-radius:25px;
-padding:30px;
-color:white;
-box-shadow:0 25px 50px rgba(0,0,0,0.5);
+.container {
+    width: 100%;
+    max-width: 920px;
+    background: rgba(18, 28, 24, 0.70);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 26px;
+    padding: 28px;
+    color: white;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
 }
 
-h2{
-text-align:center;
-margin-bottom:20px;
-color:#2ecc71;
+h2 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #2ecc71;
+    font-size: 1.9rem;
 }
 
-select{
-width:100%;
-padding:12px;
-border-radius:12px;
-border:none;
-margin-bottom:20px;
+.current-season-banner {
+    text-align: center;
+    margin-bottom: 18px;
 }
 
-.season-card{
-background:rgba(60,60,60,0.7);
-border-left:5px solid #2ecc71;
-padding:15px;
-border-radius:12px;
-margin-bottom:15px;
+select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: none;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #111;
+    font-weight: 600;
+    font-size: 0.96rem;
 }
 
-.season-title{
-font-weight:bold;
-color:#2ecc71;
-margin-bottom:5px;
+.season-card {
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-left: 5px solid #2ecc71;
+    padding: 18px;
+    border-radius: 16px;
+    margin-bottom: 14px;
 }
 
+.season-card.is-current {
+    border-left-color: #f1c40f;
+    background: rgba(46, 204, 113, 0.14);
+}
+
+.season-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.season-title {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #2ecc71;
+}
+
+.timeline-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+@media (max-width: 600px) {
+    .timeline-row { grid-template-columns: 1fr; }
+}
+
+.stage-box {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+}
+
+.stage-box strong {
+    display: block;
+    color: #a8ffb2;
+    margin-bottom: 3px;
+}
+
+.ics-btn {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.ics-btn:hover {
+    background: rgba(46, 204, 113, 0.30);
+}
 </style>
-</head>
-
-<body>
 
 <div class="overlay">
-
 <div class="container">
 
-<h2>🗓 {{ text.calendar }}</h2>
+    <h2>🗓️ {{ text.calendar }}</h2>
+    <div class="current-season-banner">
+        <span class="sfa-badge sfa-badge-amber" id="activeAgriSeason"></span>
+    </div>
 
-<select id="stateSelect" onchange="loadCalendar()">
+    <select id="stateSelect" onchange="loadCalendar()">
+        <option value="">{{ text.select_state }}</option>
+        <option value="Andhra Pradesh">Andhra Pradesh</option>
+        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+        <option value="Assam">Assam</option>
+        <option value="Bihar">Bihar</option>
+        <option value="Chhattisgarh">Chhattisgarh</option>
+        <option value="Goa">Goa</option>
+        <option value="Gujarat">Gujarat</option>
+        <option value="Haryana">Haryana</option>
+        <option value="Himachal Pradesh">Himachal Pradesh</option>
+        <option value="Jharkhand">Jharkhand</option>
+        <option value="Karnataka">Karnataka</option>
+        <option value="Kerala">Kerala</option>
+        <option value="Madhya Pradesh">Madhya Pradesh</option>
+        <option value="Maharashtra">Maharashtra</option>
+        <option value="Manipur">Manipur</option>
+        <option value="Meghalaya">Meghalaya</option>
+        <option value="Mizoram">Mizoram</option>
+        <option value="Nagaland">Nagaland</option>
+        <option value="Odisha">Odisha</option>
+        <option value="Punjab">Punjab</option>
+        <option value="Rajasthan">Rajasthan</option>
+        <option value="Sikkim">Sikkim</option>
+        <option value="Tamil Nadu">Tamil Nadu</option>
+        <option value="Telangana">Telangana</option>
+        <option value="Tripura">Tripura</option>
+        <option value="Uttar Pradesh">Uttar Pradesh</option>
+        <option value="Uttarakhand">Uttarakhand</option>
+        <option value="West Bengal">West Bengal</option>
+    </select>
 
-<option value="">{{ text.select_state }}</option>
-
-<option value="Andhra Pradesh">Andhra Pradesh</option>
-<option value="Arunachal Pradesh">Arunachal Pradesh</option>
-<option value="Assam">Assam</option>
-<option value="Bihar">Bihar</option>
-<option value="Chhattisgarh">Chhattisgarh</option>
-<option value="Goa">Goa</option>
-<option value="Gujarat">Gujarat</option>
-<option value="Haryana">Haryana</option>
-<option value="Himachal Pradesh">Himachal Pradesh</option>
-<option value="Jharkhand">Jharkhand</option>
-<option value="Karnataka">Karnataka</option>
-<option value="Kerala">Kerala</option>
-<option value="Madhya Pradesh">Madhya Pradesh</option>
-<option value="Maharashtra">Maharashtra</option>
-<option value="Manipur">Manipur</option>
-<option value="Meghalaya">Meghalaya</option>
-<option value="Mizoram">Mizoram</option>
-<option value="Nagaland">Nagaland</option>
-<option value="Odisha">Odisha</option>
-<option value="Punjab">Punjab</option>
-<option value="Rajasthan">Rajasthan</option>
-<option value="Sikkim">Sikkim</option>
-<option value="Tamil Nadu">Tamil Nadu</option>
-<option value="Telangana">Telangana</option>
-<option value="Tripura">Tripura</option>
-<option value="Uttar Pradesh">Uttar Pradesh</option>
-<option value="Uttarakhand">Uttarakhand</option>
-<option value="West Bengal">West Bengal</option>
-
-</select>
-
-<div id="calendarResult"></div>
+    <div id="calendarResult"></div>
 
 </div>
 </div>
 
 <script>
+const monthNow = new Date().getMonth();
+const currentSeasonName = (monthNow >= 5 && monthNow <= 9) ? "Kharif" :
+                          (monthNow >= 10 || monthNow <= 2) ? "Rabi" : "Zaid";
 
-async function loadCalendar(){
+document.getElementById("activeAgriSeason").textContent =
+    "🌾 Current Indian Crop Season: " + currentSeasonName;
 
-const state=document.getElementById("stateSelect").value;
-const resultBox=document.getElementById("calendarResult");
+function downloadIcs(state, season) {
+    const title = `${state} - ${season.season} Farming Reminder`;
+    const desc = `Sowing: ${season.sowing} | Planting: ${season.planting} | Harvest: ${season.harvest}`;
+    const dt = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//SmartFarmerAssistant//EN",
+        "BEGIN:VEVENT",
+        "DTSTAMP:" + dt,
+        "DTSTART:" + dt,
+        "SUMMARY:" + title,
+        "DESCRIPTION:" + desc,
+        "END:VEVENT",
+        "END:VCALENDAR"
+    ].join("\r\n");
 
-if(!state){
-resultBox.innerHTML="";
-return;
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${state}_${season.season}_schedule.ics`.replace(/\s+/g, "_");
+    a.click();
 }
 
-resultBox.innerHTML="🌾 {{ text.loading_calendar }}";
+async function loadCalendar() {
+    const state = document.getElementById("stateSelect").value;
+    const resultBox = document.getElementById("calendarResult");
 
-try{
+    if (!state) {
+        resultBox.innerHTML = "";
+        return;
+    }
 
-const res=await fetch(`/get-calendar?state=${state}`);
-const data=await res.json();
+    resultBox.textContent = "🌾 {{ text.loading_calendar }}";
 
-if(data.error){
+    try {
+        const res = await fetch(`/get-calendar?state=${encodeURIComponent(state)}`);
+        const data = await res.json();
 
-resultBox.innerHTML=`<div class="season-card">${data.error}</div>`;
-return;
+        if (data.error || !Array.isArray(data)) {
+            resultBox.innerHTML = `<div class="season-card">${data.error || 'No calendar data'}</div>`;
+            return;
+        }
 
+        // Deduplicate entries from CSV
+        const seen = new Set();
+        const unique = data.filter(s => {
+            const key = `${s.season}|${s.sowing}|${s.planting}|${s.harvest}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+
+        resultBox.innerHTML = "";
+        unique.forEach(season => {
+            const isNow = String(season.season || "").toLowerCase().includes(currentSeasonName.toLowerCase());
+            const card = document.createElement("div");
+            card.className = "season-card" + (isNow ? " is-current" : "");
+
+            const hdr = document.createElement("div");
+            hdr.className = "season-header";
+
+            const titleWrap = document.createElement("div");
+            titleWrap.style.display = "flex";
+            titleWrap.style.alignItems = "center";
+            titleWrap.style.gap = "8px";
+
+            const title = document.createElement("div");
+            title.className = "season-title";
+            title.textContent = "🌦️ " + season.season;
+            titleWrap.appendChild(title);
+
+            if (isNow) {
+                const badge = document.createElement("span");
+                badge.className = "sfa-badge sfa-badge-amber";
+                badge.textContent = "⭐ Active Now";
+                titleWrap.appendChild(badge);
+            }
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ics-btn";
+            btn.textContent = "📥 Save Reminder";
+            btn.addEventListener("click", () => downloadIcs(state, season));
+
+            hdr.appendChild(titleWrap);
+            hdr.appendChild(btn);
+            card.appendChild(hdr);
+
+            const row = document.createElement("div");
+            row.className = "timeline-row";
+            [
+                { k: "1️⃣ {{ text.sowing }}", v: season.sowing },
+                { k: "2️⃣ {{ text.planting }}", v: season.planting },
+                { k: "3️⃣ {{ text.harvest }}", v: season.harvest }
+            ].forEach(st => {
+                const box = document.createElement("div");
+                box.className = "stage-box";
+                const strong = document.createElement("strong");
+                strong.textContent = st.k;
+                box.appendChild(strong);
+                box.appendChild(document.createTextNode(st.v || "-"));
+                row.appendChild(box);
+            });
+
+            card.appendChild(row);
+            resultBox.appendChild(card);
+        });
+    } catch (err) {
+        resultBox.innerHTML = '<div class="season-card">⚠️ {{ text.error_loading_calendar }}</div>';
+    }
 }
 
-resultBox.innerHTML="";
-
-data.forEach(season=>{
-
-resultBox.innerHTML+=`
-
-<div class="season-card">
-
-<div class="season-title">🌦 ${season.season}</div>
-
-🌱 {{ text.sowing }}: ${season.sowing}<br>
-
-🌿 {{ text.planting }}: ${season.planting}<br>
-
-🌾 {{ text.harvest }}: ${season.harvest}
-
-</div>
-
-`;
-
-});
-
-}catch(err){
-
-resultBox.innerHTML=`<div class="season-card">⚠️ {{ text.error_loading_calendar }}</div>`;
-
-}
-
-}
-
+// Auto-select logged-in farmer's state
+(function autoSelectState() {
+    const userState = document.body.getAttribute("data-user-state") || "";
+    if (!userState) return;
+    const sel = document.getElementById("stateSelect");
+    const match = Array.from(sel.options).find(o => o.value.toLowerCase() === userState.toLowerCase());
+    if (match) {
+        sel.value = match.value;
+        loadCalendar();
+    }
+})();
 </script>
-
-</body>
-</html>
 
 {% endblock %}

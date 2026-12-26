@@ -1,0 +1,337 @@
+/* =========================================================
+   SMART FARMING ASSISTANT — UNIFIED ENHANCEMENT STYLES
+   Sleek top navbar, frosted-glass consistency, mobile polish,
+   and print-friendly report styling.
+   ========================================================= */
+
+/* ---------- 0. Override style.css flex-row body on inner pages ---------- */
+html,
+body.sfa-has-navbar {
+    display: block !important;
+    width: 100% !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 56px 0 84px 0 !important;
+    overflow-x: hidden;
+}
+
+body.sfa-has-navbar > .dashboard-page,
+body.sfa-has-navbar > .overlay,
+body.sfa-has-navbar > .page-bg,
+body.sfa-has-navbar > .weather-wrap,
+body.sfa-has-navbar > .ai-overlay,
+body.sfa-has-navbar > .schemes-overlay {
+    width: 100% !important;
+    box-sizing: border-box;
+}
+
+/* ---------- 1. Unified Top Glass Navbar ---------- */
+.sfa-navbar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 16px;
+    min-height: 54px;
+    background: rgba(14, 22, 18, 0.86);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(46, 204, 113, 0.32);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    font-family: 'Segoe UI', 'Poppins', Tahoma, sans-serif;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.sfa-nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.98rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.sfa-nav-brand span {
+    color: #2ecc71;
+}
+
+.sfa-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    padding: 2px 4px;
+}
+
+.sfa-nav-links::-webkit-scrollbar {
+    display: none;
+}
+
+.sfa-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    color: rgba(240, 246, 242, 0.86);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background 0.18s ease, color 0.18s ease;
+    border: 1px solid transparent;
+}
+
+.sfa-nav-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.sfa-nav-link.active {
+    background: rgba(46, 204, 113, 0.24);
+    border-color: rgba(46, 204, 113, 0.72);
+    color: #a8ffb2;
+}
+
+.sfa-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.sfa-nav-lang-form {
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+.sfa-nav-lang-form select {
+    width: auto !important;
+    min-width: 96px;
+    margin: 0 !important;
+    padding: 6px 10px !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(255, 255, 255, 0.26) !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+    font-size: 0.8rem !important;
+    cursor: pointer;
+    outline: none;
+}
+
+.sfa-nav-lang-form select option {
+    background: #1b2621;
+    color: #ffffff;
+}
+
+.sfa-nav-user {
+    font-size: 0.8rem;
+    color: #b8f5c4;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.sfa-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(231, 76, 60, 0.22);
+    border: 1px solid rgba(231, 76, 60, 0.55);
+    color: #ffd0cb;
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.18s ease;
+}
+
+.sfa-nav-btn:hover {
+    background: rgba(231, 76, 60, 0.42);
+    color: #ffffff;
+}
+
+.sfa-nav-btn.login-pill {
+    background: rgba(46, 204, 113, 0.22);
+    border-color: rgba(46, 204, 113, 0.6);
+    color: #c8ffd0;
+}
+
+.sfa-nav-btn.login-pill:hover {
+    background: rgba(46, 204, 113, 0.42);
+}
+
+/* Leave comfortable bottom clearance for the floating season dock */
+body.sfa-has-navbar {
+    padding-bottom: 72px !important;
+}
+
+/* Ensure weather & prices don't get stuck with full opaque boxes */
+.sfa-glass-panel {
+    background: rgba(18, 26, 22, 0.74) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Shared badges & utility pills */
+.sfa-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(46, 204, 113, 0.20);
+    border: 1px solid rgba(46, 204, 113, 0.55);
+    color: #a8ffb2;
+}
+
+.sfa-badge-amber {
+    background: rgba(241, 196, 15, 0.20);
+    border-color: rgba(241, 196, 15, 0.58);
+    color: #ffe57f;
+}
+
+.sfa-badge-blue {
+    background: rgba(52, 152, 219, 0.22);
+    border-color: rgba(52, 152, 219, 0.58);
+    color: #a6dcff;
+}
+
+.sfa-badge-red {
+    background: rgba(231, 76, 60, 0.22);
+    border-color: rgba(231, 76, 60, 0.60);
+    color: #ffb8b0;
+}
+
+/* Google Translate widget — always visible on every page */
+.sfa-google-translate {
+    position: fixed;
+    top: 10px;
+    right: 16px;
+    z-index: 9999;
+}
+
+/* On inner pages, keep Google Translate neatly below the fixed navbar */
+.sfa-has-navbar .sfa-google-translate {
+    top: 64px;
+    right: 16px;
+}
+
+/* Clean floating language switcher on Login / Register (hidden on Welcome which has its own form) */
+.sfa-auth-lang {
+    position: fixed;
+    top: 10px;
+    left: 16px;
+    z-index: 9999;
+}
+
+.sfa-auth-lang select {
+    width: auto !important;
+    min-width: 112px;
+    margin: 0 !important;
+    padding: 7px 12px !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    background: rgba(16, 26, 21, 0.80) !important;
+    color: #ffffff !important;
+    font-size: 0.85rem !important;
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+}
+
+.sfa-auth-lang select option {
+    background: #1b2621;
+    color: #ffffff;
+}
+
+/* ---------- 2. Hide Navbar on Auth/Welcome Pages ---------- */
+.sfa-hide-nav .sfa-navbar {
+    display: none !important;
+}
+
+/* ---------- 3. Responsive Navbar ---------- */
+@media (max-width: 1060px) {
+    body.sfa-has-navbar {
+        padding-top: 94px !important;
+    }
+
+    .sfa-navbar {
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 6px;
+    }
+
+    .sfa-nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .sfa-nav-user {
+        display: none;
+    }
+}
+
+@media (max-width: 520px) {
+    .sfa-nav-brand {
+        font-size: 0.9rem;
+    }
+
+    .sfa-nav-link {
+        padding: 5px 9px;
+        font-size: 0.76rem;
+    }
+}
+
+/* ---------- 4. Print Support (Disease Report) ---------- */
+@media print {
+    .sfa-navbar,
+    .sfa-google-translate,
+    .sfa-auth-lang,
+    #season-fx-root,
+    #sfa-season-control,
+    #sfa-season-status,
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        padding: 0 !important;
+    }
+
+    .overlay,
+    .dashboard-box,
+    .result,
+    .solution,
+    .alternates-box {
+        background: #ffffff !important;
+        color: #111111 !important;
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+    }
+
+    .result h3,
+    .solution h4,
+    .solution p {
+        color: #111111 !important;
+    }
+}

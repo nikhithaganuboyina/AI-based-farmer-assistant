@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ current_lang or 'en' }}">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ title if title else "Smart Farmer Assistant" }}</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-enhancements.css') }}?v=3">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/seasonal-bg.css') }}?v=2">
+
     <script type="text/javascript">
 function googleTranslateElementInit() {
   new google.translate.TranslateElement({
@@ -15,29 +18,75 @@ function googleTranslateElementInit() {
   }, 'google_translate_element');
 }
 </script>
-
-<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-   
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </head>
 
-<body>
-    <div style="position:fixed;top:10px;right:20px;z-index:9999">
-    <div id="google_translate_element"></div>
-</div>
+{% set hide_nav = request.endpoint in ['welcome', 'login', 'register'] %}
+<body class="{% if hide_nav %}sfa-hide-nav{% else %}sfa-has-navbar{% endif %}"
+      data-user-state="{{ current_user.state if current_user and current_user.state else '' }}"
+      data-user-name="{{ current_user.name if current_user and current_user.name else '' }}"
+      data-lang="{{ current_lang or 'en' }}">
 
-    <!-- 🌍 Language Selector -->
-    <div class="global-translator">
-    <form action="/set-language" method="POST">
-        <select name="lang" onchange="this.form.submit()">
-            <option value="en" {% if current_lang == 'en' %}selected{% endif %}>English</option>
-            <option value="ml" {% if current_lang == 'ml' %}selected{% endif %}>Malayalam</option>
-            <option value="ta" {% if current_lang == 'ta' %}selected{% endif %}>Tamil</option>
-            <option value="te" {% if current_lang == 'te' %}selected{% endif %}>Telugu</option>
-            <option value="kn" {% if current_lang == 'kn' %}selected{% endif %}>Kannada</option>
-            <option value="hi" {% if current_lang == 'hi' %}selected{% endif %}>Hindi</option>
-        </select>
-    </form>
-</div>
+    <!-- Google Translate Widget (always visible on every page) -->
+    <div class="sfa-google-translate">
+        <div id="google_translate_element"></div>
+    </div>
+
+    {% if hide_nav %}
+    <!-- Language Selector on Welcome / Login / Register -->
+    <div class="global-translator sfa-auth-lang">
+        <form action="/set-language" method="POST">
+            <select name="lang" aria-label="Select language" onchange="this.form.submit()">
+                <option value="en" {% if current_lang == 'en' %}selected{% endif %}>English</option>
+                <option value="ml" {% if current_lang == 'ml' %}selected{% endif %}>Malayalam</option>
+                <option value="ta" {% if current_lang == 'ta' %}selected{% endif %}>Tamil</option>
+                <option value="te" {% if current_lang == 'te' %}selected{% endif %}>Telugu</option>
+                <option value="kn" {% if current_lang == 'kn' %}selected{% endif %}>Kannada</option>
+                <option value="hi" {% if current_lang == 'hi' %}selected{% endif %}>Hindi</option>
+            </select>
+        </form>
+    </div>
+    {% else %}
+    <!-- Unified Glass Top Navigation Bar -->
+    <nav class="sfa-navbar" aria-label="Main navigation">
+        <a href="{{ url_for('dashboard') if current_user else url_for('welcome') }}" class="sfa-nav-brand">
+            🌾 <span>Smart</span> Farmer
+        </a>
+
+        <div class="sfa-nav-links">
+            <a href="/dashboard" class="sfa-nav-link {% if request.path == '/dashboard' %}active{% endif %}">🏠 {{ translate('Home') }}</a>
+            <a href="/disease" class="sfa-nav-link {% if request.path == '/disease' %}active{% endif %}">🌿 {{ translate('Disease') }}</a>
+            <a href="/weather" class="sfa-nav-link {% if request.path == '/weather' %}active{% endif %}">🌦️ {{ translate('Weather') }}</a>
+            <a href="/prices" class="sfa-nav-link {% if request.path == '/prices' %}active{% endif %}">📈 {{ translate('Prices') }}</a>
+            <a href="/market" class="sfa-nav-link {% if request.path == '/market' %}active{% endif %}">📍 {{ translate('Markets') }}</a>
+            <a href="/soil" class="sfa-nav-link {% if request.path == '/soil' %}active{% endif %}">🌱 {{ translate('Soil') }}</a>
+            <a href="/calendar" class="sfa-nav-link {% if request.path == '/calendar' %}active{% endif %}">🗓️ {{ translate('Calendar') }}</a>
+            <a href="/schemes" class="sfa-nav-link {% if request.path == '/schemes' %}active{% endif %}">🏛️ {{ translate('Schemes') }}</a>
+            <a href="/farmer-ai" class="sfa-nav-link {% if request.path == '/farmer-ai' %}active{% endif %}">🤖 {{ translate('AI Chat') }}</a>
+        </div>
+
+        <div class="sfa-nav-actions">
+            <form action="/set-language" method="POST" class="sfa-nav-lang-form">
+                <select name="lang" aria-label="Select language" onchange="this.form.submit()">
+                    <option value="en" {% if current_lang == 'en' %}selected{% endif %}>English</option>
+                    <option value="ml" {% if current_lang == 'ml' %}selected{% endif %}>Malayalam</option>
+                    <option value="ta" {% if current_lang == 'ta' %}selected{% endif %}>Tamil</option>
+                    <option value="te" {% if current_lang == 'te' %}selected{% endif %}>Telugu</option>
+                    <option value="kn" {% if current_lang == 'kn' %}selected{% endif %}>Kannada</option>
+                    <option value="hi" {% if current_lang == 'hi' %}selected{% endif %}>Hindi</option>
+                </select>
+            </form>
+
+            {% if current_user %}
+                <span class="sfa-nav-user">👤 {{ current_user.name }}</span>
+                <a href="/logout" class="sfa-nav-btn">{{ translate('Logout') }}</a>
+            {% else %}
+                <a href="/login" class="sfa-nav-btn login-pill">{{ text.login or 'Login' }}</a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+
     {% block content %}{% endblock %}
 
     <script src="{{ url_for('static', filename='js/seasonal-bg.js') }}?v=2" defer></script>

@@ -3,95 +3,140 @@
 {% block content %}
 
 <style>
-
-/* ---------- GLOBAL ---------- */
-.dashboard-page{
-    min-height:100vh;
-    background:url("{{ url_for('static', filename='images/green_background.jpg') }}") no-repeat center/cover;
+.dashboard-page {
+    min-height: 100vh;
+    background: url("{{ url_for('static', filename='images/green_background.jpg') }}") no-repeat center/cover;
     background-attachment: fixed;
-    color:#fff;
+    color: #fff;
 }
 
-.overlay{
-    min-height:100vh;
-    background:rgba(0,0,0,0.35);
-    padding:30px;
+.overlay {
+    min-height: 100vh;
+    background: rgba(0, 0, 0, 0.38);
+    padding: 28px 20px 80px;
 }
 
-/* Header */
-.header{
-    text-align:center;
-    margin-bottom:30px;
+.header {
+    text-align: center;
+    margin-bottom: 26px;
 }
 
-.header h1{
-    font-size:38px;
-    font-weight:600;
+.header h1 {
+    font-size: clamp(1.9rem, 3.5vw, 2.5rem);
+    font-weight: 700;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
-.header p{
-    opacity:0.9;
+.header p {
+    opacity: 0.92;
+    margin-top: 6px;
 }
 
-/* Dashboard Grid */
-.dashboard{
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
-    gap:25px;
-    max-width:1200px;
-    margin:auto;
+.dash-welcome-strip {
+    max-width: 1200px;
+    margin: 0 auto 26px;
+    padding: 16px 22px;
+    border-radius: 20px;
+    background: rgba(16, 28, 22, 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(46, 204, 113, 0.35);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    position: relative;
+    z-index: 10;
 }
 
-/* Cards */
-.card{
-    background:rgba(255,255,255,0.25);
-    border-radius:22px;
-    padding:30px;
-    text-align:center;
-    backdrop-filter: blur(8px);
-    transition:0.3s;
+.dash-user-greeting {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
-.card:hover{
-    transform:translateY(-6px);
-    box-shadow:0 12px 30px rgba(0,0,0,0.3);
+.dash-user-greeting strong {
+    font-size: 1.12rem;
+    color: #ffffff;
 }
 
-.card .icon{
-    font-size:42px;
-    margin-bottom:10px;
+.dash-user-greeting span {
+    font-size: 0.86rem;
+    color: #cdeed4;
 }
 
-.card h3{
-    margin:10px 0;
-    font-size:20px;
+.dash-live-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
 }
 
-.card p{
-    font-size:14px;
-    opacity:0.9;
-    margin-bottom:20px;
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+    gap: 22px;
+    max-width: 1200px;
+    margin: auto;
 }
 
-.card a{
-    display:inline-block;
-    padding:10px 24px;
-    background:#2ecc71;
-    color:#fff;
-    text-decoration:none;
-    border-radius:25px;
-    font-size:14px;
+.card {
+    background: rgba(20, 30, 25, 0.50);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 22px;
+    padding: 28px 24px;
+    text-align: center;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    color: #ffffff;
 }
 
-.card a:hover{
-    background:#27ae60;
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.38);
+    border-color: rgba(46, 204, 113, 0.65);
 }
 
-/* Premium Highlight */
-.premium{
-    border:2px solid #f1c40f;
+.card .icon {
+    font-size: 42px;
+    margin-bottom: 10px;
 }
 
+.card h3 {
+    margin: 8px 0;
+    font-size: 1.2rem;
+    color: #ffffff;
+}
+
+.card p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin-bottom: 18px;
+    line-height: 1.45;
+}
+
+.card a {
+    display: inline-block;
+    padding: 10px 24px;
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card a:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(46, 204, 113, 0.45);
+}
+
+.premium {
+    border: 2px solid #f1c40f;
+}
 </style>
 
 <div class="dashboard-page">
@@ -100,6 +145,22 @@
     <div class="header">
         <h1>{{ text.dashboard }}</h1>
         <p>{{ text.subtitle }}</p>
+    </div>
+
+    <div class="dash-welcome-strip">
+        <div class="dash-user-greeting">
+            <strong>
+                👋 {{ translate("Welcome") }}{% if user and user.name %}, {{ user.name }}{% elif current_user and current_user.name %}, {{ current_user.name }}{% endif %}!
+            </strong>
+            <span>
+                {% if user and user.state %}📍 {{ user.state }} • {% elif current_user and current_user.state %}📍 {{ current_user.state }} • {% endif %}
+                {{ translate("Your smart farming hub is ready") }}
+            </span>
+        </div>
+        <div class="dash-live-pills">
+            <span class="sfa-badge sfa-badge-blue" id="dashWeatherPill">🌦️ {{ translate("Checking weather...") }}</span>
+            <span class="sfa-badge" id="dashSeasonPill">🌾 {{ translate("Season Ready") }}</span>
+        </div>
     </div>
 
     <div class="dashboard">
@@ -147,11 +208,11 @@
         </div>
 
         <div class="card">
-    <div class="icon">🗓️</div>
-    <h3>{{ text.calendar }}</h3>
-    <p>{{ translate("Seasonal crop planning and farming schedule.") }}</p>
-    <a href="/calendar">{{ text.calendar_btn }}</a>
-</div>
+            <div class="icon">🗓️</div>
+            <h3>{{ text.calendar }}</h3>
+            <p>{{ translate("Seasonal crop planning and farming schedule.") }}</p>
+            <a href="/calendar">{{ text.calendar_btn }}</a>
+        </div>
 
         <div class="card premium">
             <div class="icon">🤖</div>
@@ -164,5 +225,41 @@
 
 </div>
 </div>
+
+<script>
+(function () {
+    const weatherPill = document.getElementById("dashWeatherPill");
+    const seasonPill = document.getElementById("dashSeasonPill");
+
+    const month = new Date().getMonth();
+    const agriSeason = (month >= 5 && month <= 9) ? "Kharif Season" :
+                       (month >= 10 || month <= 2) ? "Rabi Season" : "Zaid Season";
+    if (seasonPill) seasonPill.textContent = "🌾 " + agriSeason;
+
+    let city = "";
+    try { city = localStorage.getItem("sfa_last_city") || ""; } catch (_) {}
+    if (!city) city = document.body.getAttribute("data-user-state") || "";
+
+    if (!city) {
+        if (weatherPill) weatherPill.textContent = "🌦️ Open Weather for live updates";
+        return;
+    }
+
+    fetch("/get-weather?city=" + encodeURIComponent(city))
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+            if (data && !data.error) {
+                const temp = Math.round(data.temp);
+                weatherPill.textContent = "🌦️ " + (data.city || city) + ": " + temp + "°C • " + data.condition;
+                window.dispatchEvent(new CustomEvent("sfa:weather-update", { detail: data }));
+            } else {
+                weatherPill.textContent = "🌦️ Live weather unavailable";
+            }
+        })
+        .catch(() => {
+            weatherPill.textContent = "🌦️ Live weather unavailable";
+        });
+})();
+</script>
 
 {% endblock %}

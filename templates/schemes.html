@@ -1,226 +1,357 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ text.schemes }}</title>
+{% extends "base.html" %}
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/seasonal-bg.css') }}?v=2">
+{% block content %}
 
 <style>
 body {
-  margin: 0;
-  font-family: 'Segoe UI', sans-serif;
-  background: url("{{ url_for('static', filename='images/government.png') }}") 
-              no-repeat center center / cover;
-  background-attachment: fixed;
-  color: #131212;
+    margin: 0;
+    font-family: 'Segoe UI', 'Poppins', sans-serif;
+    background: url("{{ url_for('static', filename='images/government.png') }}") no-repeat center center / cover;
+    background-attachment: fixed;
+    color: #ffffff;
 }
 
-header {
-  background-color: #6a6767;
-  padding: 2rem;
-  text-align: center;
-  border-bottom: 3px solid #d4ded4;
-}
-header h1 {
-  margin: 0;
-  font-size: 2.5rem;
-  color: #d4e4d5e2;
+.schemes-overlay {
+    min-height: 100vh;
+    background: rgba(8, 16, 12, 0.52);
+    padding: 24px 16px 86px;
 }
 
-.container {
-  max-width: 1200px;
-  margin: auto;
-  padding: 2rem;
+.schemes-container {
+    max-width: 1120px;
+    margin: auto;
+    background: rgba(18, 28, 24, 0.66);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 26px;
+    padding: 28px;
+    position: relative;
+    z-index: 10;
 }
 
-h2 {
-  color: #191a19;
-  margin-bottom: 1rem;
-  font-size: 2rem;
-  text-align: center;
+.schemes-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.schemes-header h1 {
+    font-size: 2rem;
+    color: #2ecc71;
+    margin: 0 0 8px;
+}
+
+.scheme-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.scheme-controls input {
+    width: 300px;
+    max-width: 100%;
+    margin: 0 !important;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.95);
+    color: #111;
+    font-size: 0.92rem;
+}
+
+.cat-chip {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.10);
+    color: #eef5ef;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.cat-chip.active {
+    background: rgba(46, 204, 113, 0.34);
+    border-color: #2ecc71;
+    color: #fff;
+}
+
+.schemes-container h2 {
+    color: #a8ffb2;
+    margin: 18px 0 12px;
+    font-size: 1.35rem;
+    text-align: center;
 }
 
 .scheme-card {
-  background-color: #e3ebe3;
-  border-left: 5px solid #2ecc71;
-  border-radius: 8px;
-  padding: 1.2rem;
-  margin: 1.2rem 0;
-  display: flex;
-  gap: 1.2rem;
-  align-items: center;
-  transition: transform 0.3s, box-shadow 0.3s;
+    background: rgba(255, 255, 255, 0.92);
+    color: #1f2421;
+    border-left: 5px solid #2ecc71;
+    border-radius: 14px;
+    padding: 16px;
+    margin: 12px 0;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+
 .scheme-card:hover {
-  transform: scale(1.02);
-  box-shadow: 0 8px 20px rgba(118, 114, 114, 0.7);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
 }
+
 .scheme-card img {
-  width: 150px;
-  border-radius: 8px;
+    width: 132px;
+    height: 92px;
+    object-fit: cover;
+    border-radius: 10px;
+    flex-shrink: 0;
 }
-.scheme-info {
-  flex: 1;
+
+@media (max-width: 600px) {
+    .scheme-card { flex-direction: column; text-align: left; align-items: flex-start; }
+    .scheme-card img { width: 100%; height: 150px; }
 }
-.scheme-info h3 {
-  margin: 0;
-  color: #256a24;
-  font-size: 1.2rem;
+
+.scheme-info { flex: 1; }
+.scheme-info h3 { margin: 0 0 6px; color: #1b6a38; font-size: 1.1rem; }
+.scheme-info p { margin: 0 0 8px; color: #333; font-size: 0.9rem; line-height: 1.45; }
+.scheme-info a { color: #0e4a2b; text-decoration: none; font-weight: 700; font-size: 0.88rem; }
+
+.scheme-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
 }
-.scheme-info p {
-  margin: 0.5rem 0;
-  color: #333;
-  font-size: 0.95rem;
-  line-height: 1.4;
-}
-.scheme-info a {
-  color: #053145;
-  text-decoration: none;
-  font-weight: bold;
+
+.scheme-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dff5e6;
+    color: #165e30;
 }
 
 .state-select {
-  margin: 2rem 0;
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  flex-wrap: wrap;
+    margin: 14px 0 18px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
 }
+
 .state-select button {
-  background-color: #555;
-  color: #fff;
-  border: none;
-  padding: 0.6rem 1.2rem;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: 0.3s;
-  font-size: 1rem;
+    width: auto !important;
+    margin: 0 !important;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.86rem;
+    transition: background 0.18s ease;
 }
-.state-select button:hover {
-  background-color: #4CAF50;
+
+.state-select button:hover,
+.state-select button.active {
+    background: #2ecc71;
+    color: #0b2416;
+    font-weight: 600;
 }
 </style>
-</head>
 
-<body>
+<div class="schemes-overlay">
+<div class="schemes-container">
 
-<header>
-  <h1>{{ text.schemes }}</h1>
-</header>
-
-<div class="container">
-
-  <!-- CENTRAL SCHEMES -->
-  <section>
-    <h2>{{ text.central_schemes }}</h2>
-
-    <div class="scheme-card">
-      <img src="{{ url_for('static', filename='images/pmkisan.jpg') }}">
-      <div class="scheme-info">
-        <h3>{{ text.pmkisan_title }}</h3>
-        <p>{{ text.pmkisan_desc }}</p>
-        <a href="https://pmkisan.gov.in/" target="_blank">
-          {{ text.official_site }} &rarr;
-        </a>
-      </div>
+    <div class="schemes-header">
+        <h1>🏛️ {{ text.schemes }}</h1>
+        <p style="opacity:0.86;">Central & State agricultural subsidies, insurance, and farmer welfare portals</p>
     </div>
 
-    <div class="scheme-card">
-      <img src="{{ url_for('static', filename='images/pmfby.jpg') }}">
-      <div class="scheme-info">
-        <h3>{{ text.pmfby_title }}</h3>
-        <p>{{ text.pmfby_desc }}</p>
-        <a href="https://pmfby.gov.in/" target="_blank">
-          {{ text.official_site }} &rarr;
-        </a>
-      </div>
+    <div class="scheme-controls">
+        <input type="text" id="schemeSearch" placeholder="🔎 Search scheme name or keyword..." oninput="filterCentralSchemes()">
+        <button type="button" class="cat-chip active" onclick="setSchemeCat('all', this)">All</button>
+        <button type="button" class="cat-chip" onclick="setSchemeCat('income', this)">Income Support</button>
+        <button type="button" class="cat-chip" onclick="setSchemeCat('insurance', this)">Crop Insurance</button>
+        <button type="button" class="cat-chip" onclick="setSchemeCat('soil', this)">Soil Health</button>
     </div>
 
-    <div class="scheme-card">
-      <img src="{{ url_for('static', filename='images/soilhealth.jpg') }}">
-      <div class="scheme-info">
-        <h3>{{ text.soilhealth_title }}</h3>
-        <p>{{ text.soilhealth_desc }}</p>
-        <a href="https://soilhealth.dac.gov.in/home" target="_blank">
-          {{ text.official_site }} &rarr;
-        </a>
-      </div>
-    </div>
-  </section>
+    <section id="centralSection">
+        <h2>{{ text.central_schemes }}</h2>
 
-  <!-- STATE SECTION -->
-  <section>
-    <h2>{{ text.select_state }}</h2>
+        <div class="scheme-card central-card" data-cat="income">
+            <img src="{{ url_for('static', filename='images/pmkisan.jpg') }}" alt="PM-KISAN">
+            <div class="scheme-info">
+                <h3>{{ text.pmkisan_title }}</h3>
+                <div class="scheme-tags">
+                    <span class="scheme-tag">Income Support</span>
+                    <span class="scheme-tag">Eligible: All landholding farmers</span>
+                    <span class="scheme-tag">Docs: Aadhaar + Land Record</span>
+                </div>
+                <p>{{ text.pmkisan_desc }}</p>
+                <a href="https://pmkisan.gov.in/" target="_blank" rel="noopener noreferrer">{{ text.official_site }} &rarr;</a>
+            </div>
+        </div>
 
-    <div class="state-select">
-      {% for state_name in schemes_json.keys() %}
-      <button onclick="showStateSchemes('{{ state_name }}')">
-        {{ state_name }}
-      </button>
-      {% endfor %}
-    </div>
-  </section>
+        <div class="scheme-card central-card" data-cat="insurance">
+            <img src="{{ url_for('static', filename='images/pmfby.jpg') }}" alt="PMFBY">
+            <div class="scheme-info">
+                <h3>{{ text.pmfby_title }}</h3>
+                <div class="scheme-tags">
+                    <span class="scheme-tag">Crop Insurance</span>
+                    <span class="scheme-tag">Eligible: All notified crop growers</span>
+                    <span class="scheme-tag">Docs: Bank Passbook + Sowing Proof</span>
+                </div>
+                <p>{{ text.pmfby_desc }}</p>
+                <a href="https://pmfby.gov.in/" target="_blank" rel="noopener noreferrer">{{ text.official_site }} &rarr;</a>
+            </div>
+        </div>
 
-  <section id="stateSchemes"></section>
+        <div class="scheme-card central-card" data-cat="soil">
+            <img src="{{ url_for('static', filename='images/soilhealth.jpg') }}" alt="Soil Health Card">
+            <div class="scheme-info">
+                <h3>{{ text.soilhealth_title }}</h3>
+                <div class="scheme-tags">
+                    <span class="scheme-tag">Soil Health</span>
+                    <span class="scheme-tag">Eligible: All farmers</span>
+                    <span class="scheme-tag">Docs: Aadhaar + Farm Survey No.</span>
+                </div>
+                <p>{{ text.soilhealth_desc }}</p>
+                <a href="https://soilhealth.dac.gov.in/home" target="_blank" rel="noopener noreferrer">{{ text.official_site }} &rarr;</a>
+            </div>
+        </div>
+    </section>
 
-  {% if news_list %}
-  <!-- LATEST AGRICULTURE NEWS & SCHEME UPDATES -->
-  <section style="margin-top: 2.5rem;">
-    <h2>📢 {{ translate("Latest Agriculture News & Updates") }}</h2>
-    <div style="background: rgba(227, 235, 227, 0.95); border-radius: 8px; padding: 1.5rem; margin: 1rem 0;">
-      <ul style="list-style-type: none; padding-left: 0; margin: 0;">
-        {% for news in news_list %}
-        <li style="padding: 10px 0; border-bottom: 1px solid #d4ded4; font-size: 1rem; color: #191a19;">
-          🌾 {{ news }}
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
-  </section>
-  {% endif %}
+    <section>
+        <h2>{{ text.select_state }}</h2>
+        <div class="state-select" id="stateButtons">
+            {% for state_name in schemes_json.keys() %}
+            <button type="button" data-state="{{ state_name }}" onclick="showStateSchemes('{{ state_name }}', this)">
+                {{ state_name }}
+            </button>
+            {% endfor %}
+        </div>
+    </section>
 
+    <section id="stateSchemes"></section>
+
+    {% if news_list %}
+    <section style="margin-top: 2rem;">
+        <h2>📢 {{ translate("Latest Agriculture News & Updates") }}</h2>
+        <div style="background: rgba(255,255,255,0.92); border-radius: 14px; padding: 16px 20px; margin: 12px 0;">
+            <ul style="list-style: none; padding-left: 0; margin: 0;">
+                {% for news in news_list %}
+                <li style="padding: 9px 0; border-bottom: 1px solid #d4ded4; font-size: 0.94rem; color: #191a19;">
+                    🌾 {{ news }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+    {% endif %}
+
+</div>
 </div>
 
 <script>
 const schemes = {{ schemes_json | tojson }};
-
-// ✅ Translated labels injected from Flask
 const TEXTS = {
-  schemes_label: "{{ text.schemes }}",
-  official_site: "{{ text.official_site or 'Official Website' }}",
-  details_label: "{{ translate('Scheme details available at official portal') }}"
+    schemes_label: "{{ text.schemes }}",
+    official_site: "{{ text.official_site or 'Official Website' }}",
+    details_label: "{{ translate('Scheme details available at official portal') }}"
 };
 
-function showStateSchemes(state){
-  const box = document.getElementById("stateSchemes");
+let activeCat = "all";
 
-  box.innerHTML = `<h2>${state} ${TEXTS.schemes_label}</h2>`;
-
-  if (!schemes[state]) {
-    box.innerHTML += `<p style="text-align:center; padding:15px;">No schemes available for ${state}</p>`;
-    return;
-  }
-
-  schemes[state].forEach(s=>{
-    const name = s.name || s;
-    const desc = s.desc || TEXTS.details_label;
-    const link = s.link || "https://agricoop.nic.in/";
-
-    box.innerHTML += `<div class="scheme-card">
-        <div class="scheme-info">
-          <h3>${name}</h3>
-          <p>${desc}</p>
-          <a href="${link}" target="_blank" style="display:inline-block; margin-top:8px; color:#256a24; font-weight:bold; text-decoration:none;">
-            🌐 ${TEXTS.official_site} &rarr;
-          </a>
-        </div>
-    </div>`;
-  });
+function setSchemeCat(cat, btn) {
+    activeCat = cat;
+    document.querySelectorAll(".cat-chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    filterCentralSchemes();
 }
+
+function filterCentralSchemes() {
+    const q = (document.getElementById("schemeSearch").value || "").trim().toLowerCase();
+    document.querySelectorAll(".central-card, .state-scheme-card").forEach(card => {
+        const cat = card.getAttribute("data-cat") || "all";
+        const catOk = activeCat === "all" || cat === activeCat;
+        const textOk = !q || card.textContent.toLowerCase().includes(q);
+        card.style.display = (catOk && textOk) ? "flex" : "none";
+    });
+}
+
+function showStateSchemes(state, btn) {
+    document.querySelectorAll("#stateButtons button").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+
+    const box = document.getElementById("stateSchemes");
+    box.innerHTML = "";
+    const h2 = document.createElement("h2");
+    h2.textContent = state + " " + TEXTS.schemes_label;
+    box.appendChild(h2);
+
+    if (!schemes[state]) {
+        const p = document.createElement("p");
+        p.style.textAlign = "center";
+        p.textContent = "No schemes available for " + state;
+        box.appendChild(p);
+        return;
+    }
+
+    schemes[state].forEach(s => {
+        const card = document.createElement("div");
+        card.className = "scheme-card state-scheme-card";
+        card.setAttribute("data-cat", "all");
+
+        const info = document.createElement("div");
+        info.className = "scheme-info";
+
+        const h3 = document.createElement("h3");
+        h3.textContent = s.name || s;
+
+        const tags = document.createElement("div");
+        tags.className = "scheme-tags";
+        const tag = document.createElement("span");
+        tag.className = "scheme-tag";
+        tag.textContent = state + " State Scheme";
+        tags.appendChild(tag);
+
+        const p = document.createElement("p");
+        p.textContent = s.desc || TEXTS.details_label;
+
+        const a = document.createElement("a");
+        a.href = s.link || "https://agricoop.nic.in/";
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "🌐 " + TEXTS.official_site + " →";
+
+        info.appendChild(h3);
+        info.appendChild(tags);
+        info.appendChild(p);
+        info.appendChild(a);
+        card.appendChild(info);
+        box.appendChild(card);
+    });
+
+    filterCentralSchemes();
+}
+
+// Auto-open logged-in farmer's state schemes
+(function autoSelectUserState() {
+    const userState = document.body.getAttribute("data-user-state") || "";
+    if (!userState) return;
+    const btn = Array.from(document.querySelectorAll("#stateButtons button"))
+        .find(b => (b.getAttribute("data-state") || "").toLowerCase() === userState.toLowerCase());
+    if (btn) showStateSchemes(btn.getAttribute("data-state"), btn);
+})();
 </script>
 
-<script src="{{ url_for('static', filename='js/seasonal-bg.js') }}?v=2" defer></script>
-</body>
-</html>
+{% endblock %}

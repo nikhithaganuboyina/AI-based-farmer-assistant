@@ -2,297 +2,378 @@
 
 {% block content %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>{{ text.weather_dashboard }}</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
-
-body{
-min-height:100vh;
-background:#1e1e1e url('{{ url_for("static", filename="images/weather.png") }}') no-repeat center/cover;
-background-size:cover;
-color:#fff;
-padding:40px;
+body {
+    min-height: 100vh;
+    background: #1e1e1e url('{{ url_for("static", filename="images/weather.png") }}') no-repeat center/cover;
+    background-attachment: fixed;
+    color: #fff;
+    font-family: 'Poppins', 'Segoe UI', sans-serif;
 }
 
-.dashboard-box{
-max-width:1000px;
-margin:auto;
-background:rgba(34,34,34,0.95);
-border-radius:20px;
-padding:30px;
-box-shadow:0 8px 30px rgba(0,0,0,0.5);
+.weather-wrap {
+    min-height: 100vh;
+    padding: 28px 16px 86px;
 }
 
-.header{
-display:flex;
-flex-wrap:wrap;
-gap:10px;
-align-items:center;
-margin-bottom:25px;
+.dashboard-box {
+    max-width: 1040px;
+    margin: auto;
+    background: rgba(18, 28, 24, 0.70);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45);
 }
 
-.header h2{
-font-size:32px;
-color:#2ecc71;
-width:100%;
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 22px;
 }
 
-.header input{
-padding:10px 15px;
-border-radius:25px;
-border:none;
-width:250px;
-outline:none;
+.header h2 {
+    font-size: 1.9rem;
+    color: #2ecc71;
+    width: 100%;
+    margin: 0 0 6px;
 }
 
-.header button{
-padding:10px 20px;
-border:none;
-border-radius:25px;
-background:#2ecc71;
-color:#fff;
-font-weight:600;
-cursor:pointer;
+.header input {
+    margin: 0 !important;
+    padding: 11px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    width: 260px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #111;
+    outline: none;
 }
 
-.header button:hover{
-background:#27ae60;
+.header button {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease;
 }
 
-.weather-card{
-background:rgba(0,0,0,0.4);
-border-radius:18px;
-padding:20px;
-margin-bottom:15px;
+.header button:hover {
+    transform: translateY(-1px);
 }
 
-.weather-info h3{
-color:#2ecc71;
-margin-bottom:8px;
+.advice-banner {
+    display: none;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: rgba(46, 204, 113, 0.18);
+    border-left: 4px solid #2ecc71;
+    margin-bottom: 18px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #e6ffea;
 }
 
-.weather-icon{
-font-size:40px;
+#weatherContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
 }
 
-.news-section{
-margin-top:25px;
+.weather-card {
+    background: rgba(0, 0, 0, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    padding: 20px;
 }
 
-.news-section h3{
-color:#2ecc71;
-margin-bottom:10px;
+.weather-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
 }
 
-.news-list li{
-padding:10px;
-background:rgba(255,255,255,0.05);
-border-radius:10px;
-margin-bottom:6px;
+.weather-card-top h3 {
+    color: #2ecc71;
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.weather-temp {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.weather-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 0.9rem;
+    margin-top: 10px;
+}
+
+.weather-stat {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 8px 10px;
+    border-radius: 10px;
+}
+
+.news-section {
+    margin-top: 26px;
+}
+
+.news-section h3 {
+    color: #2ecc71;
+    margin-bottom: 10px;
+}
+
+.news-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.news-list li {
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    font-size: 0.92rem;
 }
 </style>
 
-</head>
-
-<body>
-
+<div class="weather-wrap">
 <div class="dashboard-box">
 
-<div class="header">
+    <div class="header">
+        <h2>🌤️ {{ text.weather_dashboard }}</h2>
+        <input type="text" id="placeInput" placeholder="{{ text.enter_place }}">
+        <button type="button" onclick="addPlace()">➕ {{ text.add_place }}</button>
+        <button type="button" onclick="getLocation()" style="background: linear-gradient(135deg, #3498db, #2980b9);">📍 {{ text.my_location }}</button>
+    </div>
 
-<h2>🌤️ {{ text.weather_dashboard }}</h2>
+    <div id="adviceBanner" class="advice-banner"></div>
+    <div id="weatherContainer"></div>
 
-<input type="text" id="placeInput" placeholder="{{ text.enter_place }}">
-
-<button onclick="addPlace()">➕ {{ text.add_place }}</button>
-
-<button onclick="getLocation()">📍 {{ text.my_location }}</button>
-
-</div>
-
-<div id="weatherContainer"></div>
-
-<div class="news-section">
-
-<h3>📰 {{ text.latest_weather_news }}</h3>
-
-<ul class="news-list" id="weatherNews"></ul>
+    <div class="news-section">
+        <h3>📰 {{ text.latest_weather_news }}</h3>
+        <ul class="news-list" id="weatherNews"></ul>
+    </div>
 
 </div>
-
 </div>
 
 <script>
+const apiKey = "546fa3458a4cb31dd7b7b47cb274188b";
+const newsKey = "f2dcc6e9e8be4d8393abfbfc9372312a";
 
-const apiKey="546fa3458a4cb31dd7b7b47cb274188b";
-const newsKey="f2dcc6e9e8be4d8393abfbfc9372312a";
+const weatherContainer = document.getElementById("weatherContainer");
+const weatherNews = document.getElementById("weatherNews");
+const adviceBanner = document.getElementById("adviceBanner");
 
-const weatherContainer=document.getElementById("weatherContainer");
-const weatherNews=document.getElementById("weatherNews");
-
-function addPlace(){
-
-const place=document.getElementById("placeInput").value.trim();
-
-if(!place){
-
-alert("{{ text.enter_valid_place }}");
-return;
-
-}
-
-getWeather(place);
-
-}
-
-function getLocation(){
-
-if(!navigator.geolocation){
-
-alert("Geolocation not supported");
-return;
-
-}
-
-navigator.geolocation.getCurrentPosition(pos=>{
-
-getWeatherByCoords(pos.coords.latitude,pos.coords.longitude);
-
+document.getElementById("placeInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") addPlace();
 });
 
+function addPlace() {
+    const place = document.getElementById("placeInput").value.trim();
+    if (!place) {
+        alert("{{ text.enter_valid_place }}");
+        return;
+    }
+    getWeather(place);
 }
 
-function getWeather(place){
-    fetch(`https://api.openweathermap.org/data/2.5/weather?q=${place}&appid=${apiKey}&units=metric`)
-    .then(res=>res.json())
-    .then(data=>{
-        if(data.cod === 200 || data.cod === "200"){
-            renderWeatherCard(data);
-        } else {
-            // Smart fallback: Geocode place with Nominatim to find coordinates, then fetch weather by coords
-            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(place)}&countrycodes=in&limit=1`)
-            .then(gRes => gRes.json())
-            .then(gData => {
-                if(gData && gData.length > 0){
-                    getWeatherByCoords(gData[0].lat, gData[0].lon, place);
-                } else {
-                    alert("{{ text.place_not_found }}");
-                }
-            })
-            .catch(() => alert("{{ text.place_not_found }}"));
-        }
-    })
-    .catch(err => {
-        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(place)}&countrycodes=in&limit=1`)
-        .then(gRes => gRes.json())
-        .then(gData => {
-            if(gData && gData.length > 0){
-                getWeatherByCoords(gData[0].lat, gData[0].lon, place);
+function getLocation() {
+    if (!navigator.geolocation) {
+        alert("Geolocation not supported");
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(pos => {
+        getWeatherByCoords(pos.coords.latitude, pos.coords.longitude);
+    }, () => {
+        alert("Location access denied. Please enter a city name.");
+    });
+}
+
+function getWeather(place) {
+    fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(place)}&appid=${apiKey}&units=metric`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.cod === 200 || data.cod === "200") {
+                renderWeatherCard(data);
             } else {
-                alert("{{ text.place_not_found }}");
+                fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(place)}&countrycodes=in&limit=1`)
+                    .then(gRes => gRes.json())
+                    .then(gData => {
+                        if (gData && gData.length > 0) {
+                            getWeatherByCoords(gData[0].lat, gData[0].lon, place);
+                        } else {
+                            alert("{{ text.place_not_found }}");
+                        }
+                    })
+                    .catch(() => alert("{{ text.place_not_found }}"));
             }
         })
-        .catch(() => alert("{{ text.place_not_found }}"));
-    });
+        .catch(() => {
+            fetch(`/get-weather?city=${encodeURIComponent(place)}`)
+                .then(r => r.json())
+                .then(d => {
+                    if (d && !d.error) {
+                        renderWeatherCard({
+                            name: d.city || place,
+                            main: { temp: d.temp, humidity: d.humidity },
+                            wind: { speed: 0 },
+                            weather: [{ description: d.condition }]
+                        });
+                    } else {
+                        alert("{{ text.place_not_found }}");
+                    }
+                })
+                .catch(() => alert("{{ text.place_not_found }}"));
+        });
 }
 
-function getWeatherByCoords(lat,lon, customName){
+function getWeatherByCoords(lat, lon, customName) {
     fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`)
-    .then(res=>res.json())
-    .then(data=>{
-        if(customName && data) data.name = customName;
-        renderWeatherCard(data);
+        .then(res => res.json())
+        .then(data => {
+            if (customName && data) data.name = customName;
+            if (data && data.main) renderWeatherCard(data);
+        });
+}
+
+function updateFarmingAdvice(temp, humidity, wind, desc, rainMm) {
+    const tips = [];
+    const lower = String(desc || "").toLowerCase();
+    if (rainMm > 0 || /rain|drizzle|thunder|storm/.test(lower)) {
+        tips.push("🌧️ Pause pesticide/fertilizer spraying — rain can wash treatments away.");
+        tips.push("💧 Skip irrigation today and check field drainage.");
+    } else if (humidity >= 80) {
+        tips.push("🍄 High humidity (" + humidity + "%) increases fungal blight risk — inspect leaves early.");
+    }
+    if (temp >= 35) {
+        tips.push("☀️ Heat alert (" + temp.toFixed(0) + "°C): irrigate early morning or late evening to reduce evaporation.");
+    } else if (temp <= 14) {
+        tips.push("❄️ Cool weather (" + temp.toFixed(0) + "°C): protect tender seedlings from cold stress.");
+    }
+    if (wind > 6) {
+        tips.push("🌬️ Strong wind (" + wind + " m/s) — avoid aerial/foliar spraying until winds calm.");
+    }
+    if (!tips.length) {
+        tips.push("✅ Ideal calm conditions for field inspection, sowing, and spraying (best window: 6–9 AM).");
+    }
+    adviceBanner.innerHTML = "";
+    const heading = document.createElement("strong");
+    heading.textContent = "🌾 Farming Advice: ";
+    adviceBanner.appendChild(heading);
+    adviceBanner.appendChild(document.createTextNode(tips.join(" • ")));
+    adviceBanner.style.display = "block";
+}
+
+function weatherEmoji(desc) {
+    const d = String(desc || "").toLowerCase();
+    if (/thunder/.test(d)) return "⛈️";
+    if (/rain|drizzle|shower/.test(d)) return "🌧️";
+    if (/snow|sleet/.test(d)) return "❄️";
+    if (/cloud/.test(d)) return "☁️";
+    if (/mist|fog|haze/.test(d)) return "🌫️";
+    return "☀️";
+}
+
+function renderWeatherCard(data) {
+    const temp = Number(data.main.temp);
+    const humidity = data.main.humidity;
+    const wind = (data.wind && data.wind.speed) ? data.wind.speed : 0;
+    const desc = (data.weather && data.weather[0]) ? data.weather[0].description : "clear";
+    const rainNum = data.rain ? (data.rain["1h"] || 0) : 0;
+
+    const card = document.createElement("div");
+    card.className = "weather-card";
+
+    const top = document.createElement("div");
+    top.className = "weather-card-top";
+    const h3 = document.createElement("h3");
+    h3.textContent = weatherEmoji(desc) + " " + (data.name || "Location");
+    const tempEl = document.createElement("div");
+    tempEl.className = "weather-temp";
+    tempEl.textContent = temp.toFixed(1) + "°C";
+    top.appendChild(h3);
+    top.appendChild(tempEl);
+
+    const grid = document.createElement("div");
+    grid.className = "weather-grid";
+    [
+        "💧 {{ text.humidity }}: " + humidity + "%",
+        "🌬️ {{ text.wind }}: " + wind + " m/s",
+        "🌧️ {{ text.rain }}: " + rainNum + " mm",
+        "📌 " + desc
+    ].forEach(txt => {
+        const s = document.createElement("div");
+        s.className = "weather-stat";
+        s.textContent = txt;
+        grid.appendChild(s);
     });
+
+    card.appendChild(top);
+    card.appendChild(grid);
+    weatherContainer.prepend(card);
+
+    updateFarmingAdvice(temp, humidity, wind, desc, rainNum);
+    window.dispatchEvent(new CustomEvent("sfa:weather-update", { detail: data }));
 }
 
-function renderWeatherCard(data){
-
-const temp=data.main.temp.toFixed(1);
-const humidity=data.main.humidity;
-const wind=data.wind.speed;
-const desc=data.weather[0].description;
-const rain=data.rain ? data.rain["1h"]+" mm" : "0 mm";
-
-const div=document.createElement("div");
-
-div.className="weather-card";
-
-div.innerHTML=`
-
-<div class="weather-info">
-
-<h3>${data.name}</h3>
-
-<p>🌡 {{ text.temp }}: ${temp}°C</p>
-
-<p>💧 {{ text.humidity }}: ${humidity}%</p>
-
-<p>🌬 {{ text.wind }}: ${wind} m/s</p>
-
-<p>🌧 {{ text.rain }}: ${rain}</p>
-
-<p>📌 {{ text.condition }}: ${desc}</p>
-
-</div>
-
-`;
-
-weatherContainer.prepend(div);
-
-window.dispatchEvent(new CustomEvent("sfa:weather-update", { detail: data }));
-
+function fetchWeatherNews() {
+    fetch(`https://newsapi.org/v2/everything?q=weather+agriculture+india&language=en&pageSize=6&apiKey=${newsKey}`)
+        .then(res => res.json())
+        .then(data => {
+            weatherNews.innerHTML = "";
+            if (data && Array.isArray(data.articles) && data.articles.length > 0) {
+                data.articles.forEach(article => {
+                    const li = document.createElement("li");
+                    const a = document.createElement("a");
+                    a.href = article.url;
+                    a.target = "_blank";
+                    a.rel = "noopener noreferrer";
+                    a.style.color = "#a8ffb2";
+                    a.style.textDecoration = "none";
+                    a.textContent = "🗞️ " + article.title;
+                    li.appendChild(a);
+                    weatherNews.appendChild(li);
+                });
+            } else {
+                weatherNews.innerHTML = "<li style='color:#d4e2d8;'>Live weather news feed unavailable right now. Check your city weather above for real-time farming advice.</li>";
+            }
+        })
+        .catch(() => {
+            weatherNews.innerHTML = "<li style='color:#d4e2d8;'>Unable to load weather news feed while offline.</li>";
+        });
 }
 
-function fetchWeatherNews(){
-
-fetch(`https://newsapi.org/v2/everything?q=weather&language=en&pageSize=6&apiKey=${newsKey}`)
-
-.then(res=>res.json())
-
-.then(data=>{
-
-weatherNews.innerHTML="";
-
-if(data && data.articles && Array.isArray(data.articles) && data.articles.length > 0){
-
-data.articles.forEach(article=>{
-
-const li=document.createElement("li");
-
-li.innerHTML=`<a href="${article.url}" target="_blank" style="color:#a0ffa0">${article.title}</a>`;
-
-weatherNews.appendChild(li);
-
-});
-
-} else {
-
-weatherNews.innerHTML="<li style='color:#ccc;'>Weather news updates currently unavailable.</li>";
-
-}
-
-})
-
-.catch(err => {
-
-weatherNews.innerHTML="<li style='color:#ccc;'>Unable to load weather news feed.</li>";
-
-});
-
-}
-
-fetchWeatherNews();
-
+// Auto-load saved city or user's registered state so the page is never blank
+(function autoInitWeather() {
+    let defaultCity = "";
+    try { defaultCity = localStorage.getItem("sfa_last_city") || ""; } catch (_) {}
+    if (!defaultCity) defaultCity = document.body.getAttribute("data-user-state") || "";
+    if (defaultCity) {
+        document.getElementById("placeInput").value = defaultCity;
+        getWeather(defaultCity);
+    }
+    fetchWeatherNews();
+})();
 </script>
-
-</body>
-</html>
 
 {% endblock %}
